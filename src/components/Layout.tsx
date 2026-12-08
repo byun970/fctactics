@@ -1,5 +1,6 @@
 import { Outlet } from "react-router";
 import Header from "./Header";
+import ChatWidget from "./chat/ChatWidget";
 
 export default function Layout() {
   return (
@@ -12,6 +13,8 @@ export default function Layout() {
       <footer className="border-t border-slate-200 bg-slate-100/60 py-6 text-center text-xs text-slate-500">
         © FCTACTICS. Data based on NEXON Open API.
       </footer>
+
+      <ChatWidget />
     </div>
   );
 }
