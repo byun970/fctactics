@@ -1,9 +1,17 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MessageCircle, X } from "lucide-react";
 import AiCoachChat from "./AiCoachChat";
 
 export default function ChatWidget() {
   const [open, setOpen] = useState(false);
+  const [serverReady, setServerReady] = useState(false);
+
+  // 페이지 로드 시 AI 서버 미리 깨우기 (Render 무료 플랜 콜드 스타트 대응)
+  useEffect(() => {
+    fetch(`${import.meta.env.VITE_AI_API_URL}/health`)
+      .then((res) => setServerReady(res.ok))
+      .catch(() => {});
+  }, []);
 
   return (
     <>
@@ -13,7 +21,7 @@ export default function ChatWidget() {
           open ? "" : "hidden"
         }`}
       >
-        <AiCoachChat onClose={() => setOpen(false)} />
+        <AiCoachChat onClose={() => setOpen(false)} serverReady={serverReady} />
       </div>
 
       <button

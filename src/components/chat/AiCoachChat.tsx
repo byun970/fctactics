@@ -49,9 +49,10 @@ function BotAvatar() {
 
 interface Props {
   onClose?: () => void;
+  serverReady: boolean;
 }
 
-export default function AiCoachChat({ onClose }: Props) {
+export default function AiCoachChat({ onClose, serverReady }: Props) {
   const { messages, isLoading, error, send } = useChat();
   const [input, setInput] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -83,9 +84,16 @@ export default function AiCoachChat({ onClose }: Props) {
         </div>
         <div className="flex-1">
           <p className="leading-tight font-semibold">AI 전술 코치</p>
-          <p className="flex items-center gap-1 text-xs text-emerald-100">
-            <span className="h-2 w-2 rounded-full bg-green-400" /> 온라인
-          </p>
+          {serverReady ? (
+            <p className="flex items-center gap-1 text-xs text-emerald-100">
+              <span className="h-2 w-2 rounded-full bg-green-400" /> 온라인
+            </p>
+          ) : (
+            <p className="flex items-center gap-1 text-xs text-emerald-100">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-yellow-300" />{" "}
+              서버 깨우는 중… (최대 1분)
+            </p>
+          )}
         </div>
         {onClose && (
           <button
