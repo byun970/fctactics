@@ -144,7 +144,7 @@ export default function AiCoachChat({ onClose, serverReady }: Props) {
               <div className="max-w-[80%] rounded-2xl rounded-tl-sm bg-white px-3 py-2 text-sm whitespace-pre-wrap text-gray-900 shadow-sm">
                 {m.content ||
                   (isLoading ? <TypingDots /> : "답변을 불러오지 못했어요.")}
-                {m.sources && m.content && (
+                {!!m.sources?.length && m.content && (
                   <div className="mt-2 flex flex-wrap gap-1 border-t pt-2">
                     {groupSources(m.sources).map((g) => (
                       <span
