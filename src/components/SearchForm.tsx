@@ -1,6 +1,5 @@
 import { Loader2, Search } from "lucide-react";
 import { Button } from "./ui/button";
-import { Input } from "./ui/input";
 import { useEffect, type FormEvent } from "react";
 import { useSearchStore } from "@/stores/useSearchStore";
 import { useNavigate, useParams } from "react-router";
@@ -33,31 +32,24 @@ export function SearchForm({ isLoading }: SearchFormProps) {
   };
 
   return (
-    <div className="bg-card/80 rounded-2xl border p-3 shadow-lg backdrop-blur-sm sm:p-4">
-      <form className="flex gap-2" onSubmit={handleSubmit}>
-        <div className="relative flex-1">
-          <Input
-            placeholder="구단주명 입력"
-            value={inputNickName}
-            className="border-muted focus-visible:ring-primary/50 h-12 text-base shadow-none focus-visible:ring-2"
-            onChange={(e) => setInputNickName(e.target.value)}
-            disabled={isLoading}
-          />
-        </div>
-        <Button
-          size="lg"
-          disabled={isLoading}
-          className="h-12 cursor-pointer bg-emerald-600 px-6 font-semibold text-white hover:bg-emerald-700 transition-all hover:scale-[1.02] active:scale-[0.98]"
-          type="submit"
-        >
-          {isLoading ? (
-            <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
-          ) : (
-            <Search className="mr-1.5 h-4 w-4" />
-          )}
-          검색
-        </Button>
-      </form>
-    </div>
+    // 알약 모양 검색창: 포커스되면 테두리가 브랜드 색으로 바뀜
+    <form
+      onSubmit={handleSubmit}
+      className="bg-surface-1 border-line-strong focus-within:border-brand-strong flex items-center gap-2 rounded-full border p-1.5 pl-5 transition-colors"
+    >
+      <Search className="text-fg-tertiary size-5 shrink-0" aria-hidden />
+      <input
+        placeholder="구단주명을 입력하세요"
+        aria-label="구단주명"
+        value={inputNickName}
+        onChange={(e) => setInputNickName(e.target.value)}
+        disabled={isLoading}
+        className="text-fg placeholder:text-fg-weak h-11 min-w-0 flex-1 bg-transparent text-base outline-none"
+      />
+      <Button size="lg" type="submit" disabled={isLoading}>
+        {isLoading && <Loader2 className="animate-spin" />}
+        검색
+      </Button>
+    </form>
   );
 }

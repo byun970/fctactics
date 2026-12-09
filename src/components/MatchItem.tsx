@@ -1,5 +1,6 @@
 import { type Player } from "@/types/nexon";
 import { useState } from "react";
+import { ChevronDown } from "lucide-react";
 import { formatKstDate } from "@/utils/date";
 import { FieldLayout } from "./FieldLayout";
 import { useMatchDetail } from "@/hooks/useUserMatches";
@@ -10,10 +11,11 @@ interface MatchItemProps {
   sppositionMap?: Record<number, string>;
 }
 
-const RESULT_CONFIG: Record<string, { label: string; color: string }> = {
-  승: { label: "승", color: "text-green-500" },
-  패: { label: "패", color: "text-red-500" },
-  무: { label: "무", color: "text-gray-500" },
+// 결과별 색: 왼쪽 띠(bar), 글자(text)
+const RESULT_CONFIG: Record<string, { bar: string; text: string }> = {
+  승: { bar: "bg-win", text: "text-win" },
+  패: { bar: "bg-lose", text: "text-lose" },
+  무: { bar: "bg-draw", text: "text-draw" },
 };
 
 // spPosition 기반 교체 선수 제외는 FieldLayout 에서 처리
@@ -21,15 +23,15 @@ const hasStatus = (player: Player) => !!player.status;
 
 export function MatchItem({ matchId, ouid, sppositionMap }: MatchItemProps) {
   const { data: match, isLoading, isError } = useMatchDetail(matchId);
-  const [hasClicked, setHasClicked] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
 
   if (isLoading) {
-    return <div className="bg-muted/40 h-[60px] animate-pulse rounded-lg" />;
+    return <div className="bg-surface-1 h-[72px] animate-pulse rounded-xl" />;
   }
 
   if (isError || !match) {
     return (
-      <div className="bg-muted/40 text-muted-foreground rounded-lg p-3 text-xs">
+      <div className="bg-surface-1 text-fg-tertiary rounded-xl p-4 text-sm">
         경기 정보를 불러오지 못했습니다.
       </div>
     );
@@ -42,44 +44,57 @@ export function MatchItem({ matchId, ouid, sppositionMap }: MatchItemProps) {
   const opponentPlayers: Player[] = opponentInfo?.player ?? [];
 
   const result = myInfo?.matchDetail?.matchResult;
-  const currentResult = result ? RESULT_CONFIG[result] : null;
+  const config = (result && RESULT_CONFIG[result]) || RESULT_CONFIG["무"];
 
   return (
-    <>
-      <div
-        className="bg-muted/40 flex cursor-pointer items-center justify-between rounded-lg p-3 text-lg"
-        onClick={() => setHasClicked(!hasClicked)}
+    <div className="bg-surface-1 border-line overflow-hidden rounded-xl border">
+      <button
+        type="button"
+        aria-expanded={isOpen}
+        onClick={() => setIsOpen((o) => !o)}
+        className="hover:bg-surface-2 flex w-full cursor-pointer items-center gap-3 p-4 pl-0 text-left transition-colors sm:gap-4"
       >
-        <div>
-          <p className="font-bold">
-            {myInfo?.nickname ?? "나"} vs {opponentInfo?.nickname ?? "상대"}
-          </p>
-          <p className="text-muted-foreground text-[10px]">
-            {formatKstDate(match.matchDate)}
-          </p>
-        </div>
-        <div className="text-right text-lg">
-          <span className="font-bold">
-            {myInfo?.shoot?.goalTotal ?? 0} :{" "}
-            {opponentInfo?.shoot?.goalTotal ?? 0}
-          </span>
-          {currentResult && (
-            <span className={`ml-2 font-bold ${currentResult.color}`}>
-              {currentResult.label}
-            </span>
-          )}
-        </div>
-      </div>
+        {/* 결과 색 띠 */}
+        <span className={`h-10 w-1 shrink-0 rounded-r ${config.bar}`} />
 
-      {hasClicked && (
-        <FieldLayout
-          myTitle={myInfo?.nickname ?? "내 스쿼드"}
-          myPlayers={myPlayers.filter(hasStatus)}
-          opponentTitle={opponentInfo?.nickname ?? "상대 스쿼드"}
-          opponentPlayers={opponentPlayers.filter(hasStatus)}
-          sppositionMap={sppositionMap}
+        <span className={`w-5 shrink-0 text-base font-extrabold ${config.text}`}>
+          {result ?? "-"}
+        </span>
+
+        <span className="min-w-0 flex-1">
+          <span className="text-fg-secondary block truncate text-[15px] font-semibold">
+            vs {opponentInfo?.nickname ?? "상대"}
+          </span>
+          <span className="text-fg-tertiary block text-xs">
+            {formatKstDate(match.matchDate)}
+          </span>
+        </span>
+
+        <span className="text-fg shrink-0 text-xl font-extrabold tabular-nums sm:text-2xl">
+          {myInfo?.shoot?.goalTotal ?? 0}
+          <span className="text-fg-weak mx-1.5">:</span>
+          {opponentInfo?.shoot?.goalTotal ?? 0}
+        </span>
+
+        <ChevronDown
+          className={`text-fg-tertiary size-5 shrink-0 transition-transform ${
+            isOpen ? "rotate-180" : ""
+          }`}
+          aria-hidden
         />
+      </button>
+
+      {isOpen && (
+        <div className="border-line border-t p-3 sm:p-4">
+          <FieldLayout
+            myTitle={myInfo?.nickname ?? "내 스쿼드"}
+            myPlayers={myPlayers.filter(hasStatus)}
+            opponentTitle={opponentInfo?.nickname ?? "상대 스쿼드"}
+            opponentPlayers={opponentPlayers.filter(hasStatus)}
+            sppositionMap={sppositionMap}
+          />
+        </div>
       )}
-    </>
+    </div>
   );
 }

@@ -17,7 +17,7 @@ export default function ChatWidget() {
     <>
       {/* 닫아도 대화가 유지되도록 언마운트 대신 hidden 처리 */}
       <div
-        className={`fixed right-6 bottom-24 z-50 h-[560px] w-[calc(100vw-3rem)] sm:w-[380px] ${
+        className={`fixed right-5 bottom-23 z-50 h-[min(560px,calc(100dvh-8rem))] w-[calc(100vw-2.5rem)] sm:right-6 sm:bottom-24 sm:w-[380px] ${
           open ? "" : "hidden"
         }`}
       >
@@ -27,7 +27,7 @@ export default function ChatWidget() {
       <button
         onClick={() => setOpen((o) => !o)}
         aria-label="AI 코치 열기"
-        className="fixed right-6 bottom-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg transition hover:scale-105"
+        className="bg-brand text-primary-foreground shadow-brand/25 fixed right-5 bottom-5 z-50 flex h-14 w-14 cursor-pointer items-center justify-center rounded-full shadow-lg transition hover:scale-105 sm:right-6 sm:bottom-6"
       >
         {open ? <X size={24} /> : <MessageCircle size={24} />}
       </button>
