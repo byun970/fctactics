@@ -7,7 +7,9 @@ import { Button } from "@/components/ui/button";
 import { MatchList } from "@/components/MatchList";
 import axios from "axios";
 import type { DivisionMeta } from "@/types/nexon";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
+import { RecentForm } from "@/components/RecentForm";
+import { useRecentSearchStore } from "@/stores/useRecentSearchStore";
 
 // recharts 가 커서 검색 결과 페이지 진입 시에만 로드
 const PlayStyleChart = lazy(() =>
@@ -29,6 +31,12 @@ export function SearchResultPage() {
     isError,
     error,
   } = useUserMatches(decodedNickname, selectedMatchType);
+
+  // 존재하는 구단주로 확인되면(ouid 조회 성공) 최근 검색어에 저장
+  const addRecent = useRecentSearchStore((state) => state.addRecent);
+  useEffect(() => {
+    if (ouid && decodedNickname) addRecent(decodedNickname);
+  }, [ouid, decodedNickname, addRecent]);
 
   const userMaxDivisionId = maxDivision[0]?.division;
 
@@ -70,7 +78,7 @@ export function SearchResultPage() {
   return (
     <div className="space-y-8">
       {/* 프로필 */}
-      <section className="flex items-end justify-between gap-4">
+      <section className="flex items-start justify-between gap-4">
         <div className="min-w-0 space-y-2">
           <span className="border-brand-strong/40 text-brand inline-block rounded border px-2 py-0.5 text-xs font-bold">
             {divisionName}
@@ -78,6 +86,7 @@ export function SearchResultPage() {
           <h1 className="text-fg truncate text-2xl font-extrabold tracking-tight sm:text-3xl">
             {decodedNickname}
           </h1>
+          {ouid && <RecentForm matchIds={matchIds} ouid={ouid} />}
         </div>
         <Button asChild variant="secondary" size="sm" className="shrink-0">
           <Link to="/">
@@ -91,7 +100,9 @@ export function SearchResultPage() {
 
       {ouid && (
         <Suspense
-          fallback={<div className="bg-surface-1 h-96 animate-pulse rounded-xl" />}
+          fallback={
+            <div className="bg-surface-1 h-96 animate-pulse rounded-xl" />
+          }
         >
           <PlayStyleChart matchIds={matchIds} ouid={ouid} />
         </Suspense>

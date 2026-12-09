@@ -1,5 +1,6 @@
 import { BarChart3, History, Shirt } from "lucide-react";
 import { SearchForm } from "@/components/SearchForm";
+import { RecentSearches } from "@/components/RecentSearches";
 
 // 기능 소개 — 클릭되는 요소가 아니므로 버튼처럼 보이지 않게 아이콘 + 설명으로 표시
 const FEATURES = [
@@ -42,7 +43,10 @@ export default function SearchPage() {
           </p>
         </div>
 
-        <SearchForm isLoading={false} />
+        <div className="space-y-4">
+          <SearchForm isLoading={false} />
+          <RecentSearches />
+        </div>
 
         <ul className="grid grid-cols-3 gap-2 pt-2 sm:gap-4">
           {FEATURES.map(({ icon: Icon, title, desc }) => (

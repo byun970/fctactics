@@ -4,8 +4,7 @@
 
 **🔗 배포 링크: https://fctactics.vercel.app**
 
-<img width="1919" height="1078" alt="검색 화면" src="https://github.com/user-attachments/assets/36b8e403-05f8-4592-b054-a58462fae3da" />
-<img width="1917" height="1072" alt="검색 결과 화면" src="https://github.com/user-attachments/assets/3a7a7d77-7736-4eb7-9b66-7b977af0579d" />
+<img src="public/og-image.png" alt="FC TACTICS — 내 경기를 전술로 읽다" width="100%" />
 
 <br />
 
@@ -13,10 +12,12 @@
 
 | 기능 | 설명 |
 |---|---|
-| 구단주 검색 | 닉네임으로 검색하고 역대 최고 등급을 표시 |
+| 구단주 검색 | 닉네임으로 검색하고 역대 최고 등급을 표시. 최근 검색어 5개를 저장(localStorage) |
+| 최근 폼 | 최근 경기 승/무/패를 색깔 칸으로 나열하고 전적과 승률을 요약 |
 | 경기 유형 필터 | 공식경기, 감독모드 등 유형별 전적 조회 |
 | 최근 경기 목록 | 최근 20경기를 5개씩 더보기로 표시하고 스코어와 승패를 보여줌 |
-| 스쿼드 보기 | 경기를 누르면 양 팀 선수를 축구장 위 포지션에 배치하고 평점, 골, 어시스트를 표시 |
+| 스쿼드 보기 | 경기를 누르면 양 팀 선수를 축구장 위 포지션에 배치하고 평점, 골, 어시스트를 표시. 모바일은 팀 전환 탭으로 한 팀씩 반쪽 코트에 표시 |
+| 경기 하이라이트 | 스쿼드 위에 최고 평점 · 최다 득점 · 최다 어시 · 최다 수비(태클+블락) 선수를 카드로 표시 |
 | 플레이 스타일 차트 | 최근 경기 기준 유효슈팅률, 골 결정력, 패스·드리블 성공률, 점유율, 승률을 차트로 표시 |
 | AI 코치 챗봇 | 팀 전술 문서를 근거로 답하는 RAG 챗봇. 답변을 실시간 스트리밍으로 보여주고 참고한 문서·페이지를 출처로 표시 ([fctactics-ai](https://github.com/byun970/fctactics-ai)) |
 
@@ -29,7 +30,7 @@
 | 프레임워크 | React 19, TypeScript, Vite |
 | 서버 상태 | TanStack Query |
 | 클라이언트 상태 | Zustand |
-| 스타일 | Tailwind CSS, shadcn/ui |
+| 스타일 | Tailwind CSS, shadcn/ui, Pretendard — 다크 테마 디자인 토큰 ([DESIGN.md](DESIGN.md)) |
 | 차트 | Recharts |
 | 배포 | Vercel (정적 호스팅 + 서버리스 함수) |
 | AI 코치 | FastAPI, LangChain, Chroma, Gemini — 별도 레포 [fctactics-ai](https://github.com/byun970/fctactics-ai), Render 배포 |
