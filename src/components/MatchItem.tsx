@@ -1,5 +1,5 @@
 import { type Player } from "@/types/nexon";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { formatKstDate } from "@/utils/date";
 import { FieldLayout } from "./FieldLayout";
@@ -24,6 +24,14 @@ const hasStatus = (player: Player) => !!player.status;
 export function MatchItem({ matchId, ouid, sppositionMap }: MatchItemProps) {
   const { data: match, isLoading, isError } = useMatchDetail(matchId);
   const [isOpen, setIsOpen] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  // 펼치면 보드가 한 화면에 들어오도록 스크롤 (헤더 높이만큼 scroll-mt)
+  useEffect(() => {
+    if (isOpen) {
+      panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [isOpen]);
 
   if (isLoading) {
     return <div className="bg-surface-1 h-[72px] animate-pulse rounded-xl" />;
@@ -57,7 +65,9 @@ export function MatchItem({ matchId, ouid, sppositionMap }: MatchItemProps) {
         {/* 결과 색 띠 */}
         <span className={`h-10 w-1 shrink-0 rounded-r ${config.bar}`} />
 
-        <span className={`w-5 shrink-0 text-base font-extrabold ${config.text}`}>
+        <span
+          className={`w-5 shrink-0 text-base font-extrabold ${config.text}`}
+        >
           {result ?? "-"}
         </span>
 
@@ -85,7 +95,10 @@ export function MatchItem({ matchId, ouid, sppositionMap }: MatchItemProps) {
       </button>
 
       {isOpen && (
-        <div className="border-line border-t p-3 sm:p-4">
+        <div
+          ref={panelRef}
+          className="border-line scroll-mt-18 border-t p-3 sm:p-4"
+        >
           <FieldLayout
             myTitle={myInfo?.nickname ?? "내 스쿼드"}
             myPlayers={myPlayers.filter(hasStatus)}
