@@ -18,6 +18,7 @@
 | 최근 경기 목록 | 최근 20경기를 5개씩 더보기로 표시하고 스코어와 승패를 보여줌 |
 | 스쿼드 보기 | 경기를 누르면 양 팀 선수를 축구장 위 포지션에 배치하고 평점, 골, 어시스트를 표시 |
 | 플레이 스타일 차트 | 최근 경기 기준 유효슈팅률, 골 결정력, 패스·드리블 성공률, 점유율, 승률을 차트로 표시 |
+| AI 코치 챗봇 | 팀 전술 문서를 근거로 답하는 RAG 챗봇. 답변을 실시간 스트리밍으로 보여주고 참고한 문서·페이지를 출처로 표시 ([fctactics-ai](https://github.com/byun970/fctactics-ai)) |
 
 <br />
 
@@ -31,6 +32,7 @@
 | 스타일 | Tailwind CSS, shadcn/ui |
 | 차트 | Recharts |
 | 배포 | Vercel (정적 호스팅 + 서버리스 함수) |
+| AI 코치 | FastAPI, LangChain, Chroma, Gemini — 별도 레포 [fctactics-ai](https://github.com/byun970/fctactics-ai), Render 배포 |
 | 데이터 | NEXON Open API (FC온라인) |
 
 <br />
@@ -43,6 +45,7 @@
                                        · 허용 경로만 통과
                                        · 경로별 CDN 캐시
 브라우저 ──▶ NEXON 메타데이터 CDN (선수·포지션·등급 정보, 키 불필요)
+브라우저 ──▶ fctactics-ai (FastAPI, Render) ──▶ Chroma 검색 + Gemini   ← AI 코치 챗봇 (SSE 스트리밍)
 ```
 
 ```
@@ -50,7 +53,7 @@ src/
 ├─ api/          # axios 인스턴스, 429 재시도, API 함수
 ├─ hooks/        # TanStack Query 훅 (전적, 경기 상세, 메타데이터)
 ├─ stores/       # Zustand (검색어, 경기 유형)
-├─ components/   # 경기 목록, 축구장 레이아웃, 차트, UI
+├─ components/   # 경기 목록, 축구장 레이아웃, 차트, UI, AI 코치 채팅(chat/)
 ├─ pages/        # 검색 / 검색 결과
 ├─ constants/    # 포지션별 좌표·색상
 └─ utils/        # 날짜(KST), 선수 이미지 경로
@@ -89,7 +92,12 @@ api/nexon.ts     # Vercel 서버리스 프록시
 - **큰 메타데이터 분리**: 선수 이름 파일(`spid.json`)이 커서 첫 화면 로딩과 분리했다. 경기 목록이 뜨면 백그라운드에서 미리 받아 두고, 스쿼드를 펼칠 때 바로 이름이 보이게 했다.
 - **필요한 경기만 표시**: 경기 목록은 5개씩 더보기로 보여준다.
 
-### 5. 축구장 위 선수 배치
+### 5. AI 코치 답변 스트리밍
+- **문제**: LLM 답변을 다 만든 뒤 한 번에 받으면 몇 초 동안 빈 화면만 보인다.
+- **해결**: 서버(FastAPI)가 SSE로 출처를 먼저 보내고 답변은 토큰 단위로 보낸다. 프론트는 `fetch`의 `ReadableStream`으로 읽어 `\n\n` 단위로 이벤트를 자르고, 아직 덜 도착한 마지막 조각은 버퍼에 남겨 다음 조각과 이어 붙인다. 답변 메시지를 미리 만들어 두고 토큰이 올 때마다 내용만 이어 붙여, 글자가 타이핑되듯 나타난다.
+- **근거 없는 답변 막기**: 검색된 문서만 보고 답하게 하고, 문서에 없으면 "모르겠습니다"라고 답하게 했다. 답변 아래에 참고한 파일과 페이지를 묶어서 보여준다.
+
+### 6. 축구장 위 선수 배치
 포지션 번호마다 x, y 좌표를 정하고, SVG로 그린 경기장 위에 선수 카드를 배치했다. 상대 팀은 y 좌표를 뒤집어 반대편 진영에 놓았다. 팀 안에서 평점이 가장 높은 선수와 낮은 선수는 색으로 구분했다.
 
 <br />
@@ -100,13 +108,14 @@ api/nexon.ts     # Vercel 서버리스 프록시
 git clone https://github.com/byun970/fctactics.git
 cd fctactics
 npm install
-cp .env.example .env   # NEXON_API_KEY에 넥슨 Open API 키 입력
+cp .env.example .env   # NEXON_API_KEY에 넥슨 Open API 키, VITE_AI_API_URL에 AI 서버 주소 입력
 npm run dev
 ```
 
 - 넥슨 API 키는 [NEXON Open API](https://openapi.nexon.com)에서 발급받는다.
 - 배포할 때는 Vercel 프로젝트 환경변수에 `NEXON_API_KEY`를 등록한다.
-- `VITE_` 접두사를 붙이지 않는다. 붙이면 키가 클라이언트 번들에 노출된다.
+- `NEXON_API_KEY`에는 `VITE_` 접두사를 붙이지 않는다. 붙이면 키가 클라이언트 번들에 노출된다.
+- `VITE_AI_API_URL`은 공개돼도 되는 서버 주소라 `VITE_`를 붙여 프론트에서 쓴다. AI 서버 실행은 [fctactics-ai](https://github.com/byun970/fctactics-ai) 참고.
 
 <br />
 
