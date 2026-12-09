@@ -1,7 +1,7 @@
 import { useUserMatches } from "@/hooks/useUserMatches";
 import { useSearchStore } from "@/stores/useSearchStore";
 import { MatchTypeFilter } from "@/components/MatchTypeFilter";
-import { Loader2 } from "lucide-react";
+import { Loader2, Search } from "lucide-react";
 import { Link, useParams } from "react-router";
 import { Button } from "@/components/ui/button";
 import { MatchList } from "@/components/MatchList";
@@ -41,12 +41,8 @@ export function SearchResultPage() {
   if (isLoading)
     return (
       <div className="flex min-h-[60vh] w-full flex-col items-center justify-center gap-3">
-        <div className="rounded-full p-3">
-          <Loader2 className="text-primary h-8 w-8 animate-spin" />
-        </div>
-        <p className="text-muted-foreground animate-pulse text-xs font-medium">
-          결과 불러오는 중...
-        </p>
+        <Loader2 className="text-brand size-8 animate-spin" />
+        <p className="text-fg-tertiary text-sm">결과 불러오는 중...</p>
       </div>
     );
 
@@ -60,11 +56,11 @@ export function SearchResultPage() {
 
   if (isError) {
     return (
-      <div className="mx-auto max-w-2xl space-y-4 p-4 text-center">
-        <p className="text-destructive text-sm font-medium">
+      <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 text-center">
+        <p className="text-fg-secondary text-base font-semibold">
           {getErrorMessage()}
         </p>
-        <Button asChild variant="outline" size="sm">
+        <Button asChild variant="secondary">
           <Link to="/">다시 검색하기</Link>
         </Button>
       </div>
@@ -72,30 +68,35 @@ export function SearchResultPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-4 p-4">
-      <div className="flex items-center justify-between border-b pb-2">
-        <h1 className="text-xl font-bold">
-          {decodedNickname}{" "}
-          <span className="rounded-md bg-emerald-500/10 px-2 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+    <div className="space-y-8">
+      {/* 프로필 */}
+      <section className="flex items-end justify-between gap-4">
+        <div className="min-w-0 space-y-2">
+          <span className="border-brand-strong/40 text-brand inline-block rounded border px-2 py-0.5 text-xs font-bold">
             {divisionName}
           </span>
-        </h1>
-        <Button asChild variant="outline" size="sm">
-          <Link to="/" className="text-muted-foreground text-xs">
+          <h1 className="text-fg truncate text-2xl font-extrabold tracking-tight sm:text-3xl">
+            {decodedNickname}
+          </h1>
+        </div>
+        <Button asChild variant="secondary" size="sm" className="shrink-0">
+          <Link to="/">
+            <Search />
             다시 검색
           </Link>
         </Button>
-      </div>
+      </section>
+
       {ouid && <MatchTypeFilter matchTypes={matchTypes} />}
+
       {ouid && (
         <Suspense
-          fallback={
-            <div className="bg-muted/40 h-72 animate-pulse rounded-lg" />
-          }
+          fallback={<div className="bg-surface-1 h-96 animate-pulse rounded-xl" />}
         >
           <PlayStyleChart matchIds={matchIds} ouid={ouid} />
         </Suspense>
       )}
+
       <MatchList
         key={`${ouid}-${selectedMatchType}`}
         matchIds={matchIds}

@@ -31,7 +31,7 @@ function TypingDots() {
       {[0, 150, 300].map((delay) => (
         <span
           key={delay}
-          className="h-2 w-2 animate-bounce rounded-full bg-gray-400"
+          className="bg-fg-tertiary h-2 w-2 animate-bounce rounded-full"
           style={{ animationDelay: `${delay}ms` }}
         />
       ))}
@@ -41,7 +41,7 @@ function TypingDots() {
 
 function BotAvatar() {
   return (
-    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-sm">
+    <div className="bg-brand-weak ring-brand/40 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm ring-1">
       ⚽
     </div>
   );
@@ -76,21 +76,21 @@ export default function AiCoachChat({ onClose, serverReady }: Props) {
   };
 
   return (
-    <div className="flex h-full w-full flex-col overflow-hidden rounded-2xl border bg-white shadow-2xl">
+    <div className="bg-surface-1 border-line-strong flex h-full w-full flex-col overflow-hidden rounded-2xl border shadow-2xl shadow-black/60">
       {/* 헤더 */}
-      <div className="flex items-center gap-3 bg-emerald-600 px-4 py-3 text-white">
-        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white/20">
+      <div className="bg-surface-2 border-line flex items-center gap-3 border-b px-4 py-3">
+        <div className="bg-brand-weak ring-brand/40 flex h-9 w-9 items-center justify-center rounded-full ring-1">
           ⚽
         </div>
         <div className="flex-1">
-          <p className="leading-tight font-semibold">AI 전술 코치</p>
+          <p className="text-fg leading-tight font-bold">AI 전술 코치</p>
           {serverReady ? (
-            <p className="flex items-center gap-1 text-xs text-emerald-100">
-              <span className="h-2 w-2 rounded-full bg-green-400" /> 온라인
+            <p className="text-fg-tertiary flex items-center gap-1.5 text-xs">
+              <span className="bg-brand h-2 w-2 rounded-full" /> 온라인
             </p>
           ) : (
-            <p className="flex items-center gap-1 text-xs text-emerald-100">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-yellow-300" />{" "}
+            <p className="text-fg-tertiary flex items-center gap-1.5 text-xs">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-amber-300" />{" "}
               서버 깨우는 중… (최대 1분)
             </p>
           )}
@@ -99,7 +99,7 @@ export default function AiCoachChat({ onClose, serverReady }: Props) {
           <button
             onClick={onClose}
             aria-label="닫기"
-            className="rounded-full p-1 hover:bg-white/20"
+            className="text-fg-tertiary hover:bg-surface-3 hover:text-fg cursor-pointer rounded-full p-1.5"
           >
             <X size={20} />
           </button>
@@ -107,12 +107,12 @@ export default function AiCoachChat({ onClose, serverReady }: Props) {
       </div>
 
       {/* 메시지 영역 */}
-      <div className="flex-1 space-y-4 overflow-y-auto bg-gray-50 p-4">
+      <div className="bg-canvas flex-1 space-y-4 overflow-y-auto p-4">
         {messages.length === 0 && (
           <div className="flex gap-2">
             <BotAvatar />
             <div className="space-y-2">
-              <div className="rounded-2xl rounded-tl-sm bg-white px-3 py-2 text-sm shadow-sm">
+              <div className="bg-surface-2 text-fg-secondary rounded-2xl rounded-tl-sm px-3 py-2 text-sm">
                 안녕하세요! 팀 전술 노트를 바탕으로 답해 드리는 AI 코치예요.
                 무엇이든 물어보세요 👋
               </div>
@@ -121,7 +121,7 @@ export default function AiCoachChat({ onClose, serverReady }: Props) {
                   <button
                     key={q}
                     onClick={() => submit(q)}
-                    className="rounded-full border border-emerald-200 bg-white px-3 py-1 text-xs text-emerald-600 hover:bg-emerald-50"
+                    className="border-brand-strong/50 text-brand hover:bg-brand-weak cursor-pointer rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors"
                   >
                     {q}
                   </button>
@@ -134,22 +134,22 @@ export default function AiCoachChat({ onClose, serverReady }: Props) {
         {messages.map((m) =>
           m.role === "user" ? (
             <div key={m.id} className="flex justify-end">
-              <div className="max-w-[80%] rounded-2xl rounded-tr-sm bg-emerald-600 px-3 py-2 text-sm whitespace-pre-wrap text-white">
+              <div className="bg-brand text-primary-foreground max-w-[80%] rounded-2xl rounded-tr-sm px-3 py-2 text-sm font-medium whitespace-pre-wrap">
                 {m.content}
               </div>
             </div>
           ) : (
             <div key={m.id} className="flex gap-2">
               <BotAvatar />
-              <div className="max-w-[80%] rounded-2xl rounded-tl-sm bg-white px-3 py-2 text-sm whitespace-pre-wrap text-gray-900 shadow-sm">
+              <div className="bg-surface-2 text-fg-secondary max-w-[80%] rounded-2xl rounded-tl-sm px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap">
                 {m.content ||
                   (isLoading ? <TypingDots /> : "답변을 불러오지 못했어요.")}
                 {!!m.sources?.length && m.content && (
-                  <div className="mt-2 flex flex-wrap gap-1 border-t pt-2">
+                  <div className="border-line-strong mt-2 flex flex-wrap gap-1 border-t pt-2">
                     {groupSources(m.sources).map((g) => (
                       <span
                         key={`${g.source}-${g.page}`}
-                        className="rounded-md bg-gray-100 px-2 py-0.5 text-xs text-gray-500"
+                        className="bg-surface-3 text-fg-tertiary rounded px-2 py-0.5 text-xs"
                       >
                         📄 {g.nums.map((n) => `[${n}]`).join("")} {g.source} p.
                         {g.page}
@@ -162,12 +162,12 @@ export default function AiCoachChat({ onClose, serverReady }: Props) {
           ),
         )}
 
-        {error && <p className="text-center text-xs text-red-500">{error}</p>}
+        {error && <p className="text-lose text-center text-xs">{error}</p>}
         <div ref={bottomRef} />
       </div>
 
       {/* 입력창 */}
-      <div className="flex items-end gap-2 border-t bg-white p-3">
+      <div className="bg-surface-1 border-line flex items-end gap-2 border-t p-3">
         <textarea
           rows={1}
           value={input}
@@ -175,13 +175,13 @@ export default function AiCoachChat({ onClose, serverReady }: Props) {
           onKeyDown={handleKeyDown}
           placeholder="메시지를 입력하세요"
           disabled={isLoading}
-          className="max-h-24 flex-1 resize-none rounded-xl border bg-gray-50 px-3 py-2 text-sm outline-none focus:border-emerald-400"
+          className="bg-surface-2 border-line-strong text-fg placeholder:text-fg-weak focus:border-brand-strong max-h-24 flex-1 resize-none rounded-xl border px-3 py-2 text-sm outline-none"
         />
         <button
           onClick={() => submit(input)}
           disabled={isLoading || !input.trim()}
           aria-label="보내기"
-          className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 text-white disabled:opacity-40"
+          className="bg-brand text-primary-foreground hover:bg-brand-strong flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors disabled:cursor-default disabled:opacity-30"
         >
           <Send size={16} />
         </button>

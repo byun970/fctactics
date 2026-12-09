@@ -4,6 +4,7 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -28,9 +29,15 @@ function MultiLineTick({
 }) {
   const words = (payload?.value ?? "").split(" ");
   return (
-    <text x={x} y={y} textAnchor="middle" fontSize={10} fill="currentColor">
+    <text
+      x={x}
+      y={y}
+      textAnchor="middle"
+      fontSize={12}
+      fill="var(--fg-tertiary)"
+    >
       {words.map((word) => (
-        <tspan key={word} x={x} dy={12}>
+        <tspan key={word} x={x} dy={14}>
           {word}
         </tspan>
       ))}
@@ -94,7 +101,7 @@ export function PlayStyleChart({ matchIds, ouid }: PlayStyleChartProps) {
     const avg = (v: number) => Math.round((v / total.matches) * 10) / 10;
 
     const bars = [
-      { name: "유효슈팅률", value: rate(total.effectiveShoot, total.shoot) },
+      { name: "유효 슈팅률", value: rate(total.effectiveShoot, total.shoot) },
       { name: "골 결정력", value: rate(total.goal, total.shoot) },
       { name: "패스 성공률", value: rate(total.passSuccess, total.passTry) },
       {
@@ -124,46 +131,82 @@ export function PlayStyleChart({ matchIds, ouid }: PlayStyleChartProps) {
   if (!data) return null;
 
   return (
-    <div className="bg-muted/40 rounded-lg p-3">
-      <p className="mb-2 text-sm font-bold">
-        플레이 스타일{" "}
-        <span className="text-muted-foreground text-[10px] font-normal">
+    <section className="bg-surface-1 border-line rounded-xl border p-4 sm:p-6">
+      <div className="mb-4 flex items-baseline gap-2">
+        <h2 className="text-fg text-lg font-bold">플레이 스타일</h2>
+        <span className="text-fg-tertiary text-xs">
           최근 {loadedCount}경기 기준
         </span>
-      </p>
-      <div className="h-56">
+      </div>
+
+      <div className="h-60">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data.bars}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} />
+          <BarChart data={data.bars} margin={{ top: 8, right: 8, left: -12 }}>
+            <CartesianGrid
+              strokeDasharray="3 3"
+              vertical={false}
+              stroke="var(--line)"
+            />
             <XAxis
               dataKey="name"
               interval={0}
-              height={36}
+              height={40}
               tick={<MultiLineTick />}
+              axisLine={{ stroke: "var(--line-strong)" }}
+              tickLine={false}
             />
-            <YAxis domain={[0, 100]} unit="%" fontSize={11} />
-            <Tooltip formatter={(v) => `${v}%`} />
+            <YAxis
+              domain={[0, 100]}
+              unit="%"
+              fontSize={11}
+              tick={{ fill: "var(--fg-weak)" }}
+              axisLine={false}
+              tickLine={false}
+            />
+            {/* 50% 기준선: 막대가 절반을 넘는지 한눈에 */}
+            <ReferenceLine
+              y={50}
+              stroke="var(--fg-weak)"
+              strokeDasharray="4 4"
+            />
+            <Tooltip
+              formatter={(v) => `${v}%`}
+              cursor={{ fill: "rgba(255,255,255,0.04)" }}
+              contentStyle={{
+                background: "var(--surface-2)",
+                border: "1px solid var(--line-strong)",
+                borderRadius: 8,
+                color: "var(--fg)",
+                fontSize: 13,
+              }}
+              labelStyle={{ color: "var(--fg-tertiary)" }}
+              itemStyle={{ color: "var(--brand)" }}
+            />
             <Bar
               dataKey="value"
               name="비율"
-              fill="#10b981"
-              radius={4}
+              fill="var(--brand)"
+              radius={[4, 4, 0, 0]}
+              maxBarSize={48}
               isAnimationActive={false}
             />
           </BarChart>
         </ResponsiveContainer>
       </div>
-      <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6">
+
+      <dl className="mt-5 grid grid-cols-3 gap-2 sm:grid-cols-6">
         {data.stats.map((stat) => (
           <div
             key={stat.label}
-            className="bg-background rounded-md p-2 text-center"
+            className="bg-surface-2 rounded-lg px-2 py-3 text-center"
           >
-            <p className="text-muted-foreground text-[10px]">{stat.label}</p>
-            <p className="text-sm font-bold">{stat.value}</p>
+            <dt className="text-fg-tertiary text-xs">{stat.label}</dt>
+            <dd className="text-fg mt-1 text-lg font-bold tabular-nums">
+              {stat.value}
+            </dd>
           </div>
         ))}
-      </div>
-    </div>
+      </dl>
+    </section>
   );
 }

@@ -4,14 +4,17 @@ import ChatWidget from "./chat/ChatWidget";
 
 export default function Layout() {
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 font-sans text-slate-900 antialiased">
+    <div className="bg-canvas text-fg flex min-h-screen flex-col">
       <Header />
 
-      <main className="mx-auto my-6 w-full max-w-7xl flex-1 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-6 lg:p-8">
+      {/* 헤더와 같은 컨테이너(max-w-6xl, px-4 sm:px-6)를 써서 왼쪽 끝을 맞춘다 */}
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
         <Outlet />
       </main>
-      <footer className="border-t border-slate-200 bg-slate-100/60 py-6 text-center text-xs text-slate-500">
-        © FCTACTICS. Data based on NEXON Open API.
+
+      {/* 모바일에서는 챗봇 버튼에 가리지 않게 아래 여백을 더 둔다 */}
+      <footer className="border-line text-fg-weak border-t pt-6 pb-24 text-center text-xs sm:pb-6">
+        © FCTACTICS · Data based on NEXON Open API
       </footer>
 
       <ChatWidget />

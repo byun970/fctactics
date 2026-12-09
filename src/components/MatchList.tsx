@@ -31,36 +31,38 @@ export function MatchList({ matchIds, ouid, sppositionMap }: MatchListProps) {
 
   if (matchIds.length === 0) {
     return (
-      <p className="text-muted-foreground py-8 text-center text-xs">
+      <p className="text-fg-tertiary py-12 text-center text-sm">
         최근 매치 기록이 없습니다
       </p>
     );
   }
 
   return (
-    <div className="space-y-3 border-t pt-3">
-      <p className="text-muted-foreground text-xs font-semibold">
-        최근 매치 기록
-      </p>
-      {visibleIds.map((matchId) => (
-        <MatchItem
-          key={matchId}
-          matchId={matchId}
-          ouid={ouid}
-          sppositionMap={sppositionMap}
-        />
-      ))}
-
-      <div className="flex justify-center py-4">
-        {hasMore && (
-          <Button
-            className="cursor-pointer bg-emerald-600 text-white hover:bg-emerald-700"
-            onClick={handleLoadMore}
-          >
-            더보기
-          </Button>
-        )}
+    <section className="space-y-3">
+      <div className="flex items-baseline gap-2">
+        <h2 className="text-fg text-lg font-bold">최근 매치 기록</h2>
+        <span className="text-fg-tertiary text-xs">{matchIds.length}경기</span>
       </div>
-    </div>
+
+      <ul className="space-y-2">
+        {visibleIds.map((matchId) => (
+          <li key={matchId}>
+            <MatchItem
+              matchId={matchId}
+              ouid={ouid}
+              sppositionMap={sppositionMap}
+            />
+          </li>
+        ))}
+      </ul>
+
+      {hasMore && (
+        <div className="flex justify-center pt-2">
+          <Button variant="secondary" onClick={handleLoadMore}>
+            더보기 ({visibleCount}/{matchIds.length})
+          </Button>
+        </div>
+      )}
+    </section>
   );
 }
