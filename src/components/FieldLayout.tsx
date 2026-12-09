@@ -1,12 +1,14 @@
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import type { Player } from "@/types/nexon";
 import { PlayerImage } from "./PlayerImage";
+import { MatchHighlights } from "./MatchHighlights";
 import {
   DEFAULT_POSITION_CONFIG,
   POSITION_GRID_MAP,
   getPositionColorClass,
 } from "@/constants/position";
 import { useSpidNameMap } from "@/hooks/useUserMatches";
+import { isStarter, shortName } from "@/utils/player";
 
 interface FieldLayoutProps {
   myTitle: string;
@@ -18,35 +20,24 @@ interface FieldLayoutProps {
 
 const DOT = "rgba(255,255,255,0.4)";
 
-// 카드 폭이 좁아서 이름은 마지막 단어(대개 성)만 표시. 전체 이름은 title(마우스 오버)로
-const shortName = (name: string) => {
-  const words = name.trim().split(/\s+/);
-  return words.length > 1 ? words[words.length - 1] : name;
-};
-
-// 모바일: 세로 보드 (상대 위 / 나 아래)
-function VerticalPitch() {
+// 모바일: 한 팀씩 반쪽 코트 (위 = 하프라인, 아래 = 우리 골대)
+function HalfPitch() {
   return (
     <svg
       className="pointer-events-none absolute inset-0 h-full w-full stroke-white/25 lg:hidden"
-      strokeWidth="1.5"
+      strokeWidth="1.2"
       fill="none"
-      viewBox="0 0 100 333"
+      viewBox="0 0 100 160"
+      preserveAspectRatio="none"
     >
-      <rect x="2" y="2" width="96" height="329" rx="1" />
-      <line x1="2" y1="166.5" x2="98" y2="166.5" />
-      <circle cx="50" cy="166.5" r="14" />
-      <circle cx="50" cy="166.5" r="0.8" fill={DOT} />
+      <rect x="2" y="2" width="96" height="156" rx="1" />
+      <path d="M 36 2 A 14 14 0 0 0 64 2" />
+      <circle cx="50" cy="2" r="0.9" fill={DOT} />
 
-      <rect x="24" y="2" width="52" height="40" />
-      <rect x="38" y="2" width="24" height="14" />
-      <circle cx="50" cy="30" r="0.8" fill={DOT} />
-      <path d="M 40 42 A 11 11 0 0 0 60 42" />
-
-      <rect x="24" y="291" width="52" height="40" />
-      <rect x="38" y="317" width="24" height="14" />
-      <circle cx="50" cy="303" r="0.8" fill={DOT} />
-      <path d="M 40 291 A 11 11 0 0 1 60 291" />
+      <rect x="22" y="122" width="56" height="36" />
+      <rect x="37" y="146" width="26" height="12" />
+      <circle cx="50" cy="135" r="0.9" fill={DOT} />
+      <path d="M 41 122 A 10 10 0 0 1 59 122" />
     </svg>
   );
 }
@@ -56,24 +47,25 @@ function HorizontalPitch() {
   return (
     <svg
       className="pointer-events-none absolute inset-0 hidden h-full w-full stroke-white/25 lg:block"
-      strokeWidth="1.5"
+      strokeWidth="1.2"
       fill="none"
-      viewBox="0 0 150 100"
+      viewBox="0 0 160 100"
+      preserveAspectRatio="none"
     >
-      <rect x="2" y="2" width="146" height="96" rx="1" />
-      <line x1="75" y1="2" x2="75" y2="98" />
-      <circle cx="75" cy="50" r="12" />
-      <circle cx="75" cy="50" r="0.8" fill={DOT} />
+      <rect x="2" y="2" width="156" height="96" rx="1" />
+      <line x1="80" y1="2" x2="80" y2="98" />
+      <circle cx="80" cy="50" r="12" />
+      <circle cx="80" cy="50" r="0.8" fill={DOT} />
 
-      <rect x="2" y="24" width="30" height="52" />
-      <rect x="2" y="38" width="11" height="24" />
-      <circle cx="22" cy="50" r="0.8" fill={DOT} />
-      <path d="M 32 40 A 11 11 0 0 1 32 60" />
+      <rect x="2" y="24" width="28" height="52" />
+      <rect x="2" y="38" width="10" height="24" />
+      <circle cx="21" cy="50" r="0.8" fill={DOT} />
+      <path d="M 30 41 A 10 10 0 0 1 30 59" />
 
-      <rect x="118" y="24" width="30" height="52" />
-      <rect x="137" y="38" width="11" height="24" />
-      <circle cx="128" cy="50" r="0.8" fill={DOT} />
-      <path d="M 118 40 A 11 11 0 0 0 118 60" />
+      <rect x="130" y="24" width="28" height="52" />
+      <rect x="148" y="38" width="10" height="24" />
+      <circle cx="139" cy="50" r="0.8" fill={DOT} />
+      <path d="M 130 41 A 10 10 0 0 0 130 59" />
     </svg>
   );
 }
@@ -82,11 +74,18 @@ interface TeamPlayersProps {
   players: Player[];
   sppositionMap?: Record<number, string>;
   isOpponent: boolean;
+  /** 모바일에서 지금 보이는 팀인지 (데스크톱은 항상 두 팀 모두 표시) */
+  isMobileVisible: boolean;
 }
 
-function TeamPlayers({ players, sppositionMap, isOpponent }: TeamPlayersProps) {
+function TeamPlayers({
+  players,
+  sppositionMap,
+  isOpponent,
+  isMobileVisible,
+}: TeamPlayersProps) {
   const spidNameMap = useSpidNameMap();
-  const mainPlayers = players.filter((p) => p.spPosition !== 28);
+  const mainPlayers = players.filter(isStarter);
 
   const ratings = mainPlayers
     .map((p) => Number(p.status?.spRating ?? 0))
@@ -100,13 +99,15 @@ function TeamPlayers({ players, sppositionMap, isOpponent }: TeamPlayersProps) {
       {mainPlayers.map((player) => {
         const config =
           POSITION_GRID_MAP[player.spPosition] ?? DEFAULT_POSITION_CONFIG;
-        const positionLabel = sppositionMap?.[player.spPosition] ?? config.label;
+        const positionLabel =
+          sppositionMap?.[player.spPosition] ?? config.label;
         const { x, y } = config;
 
-        // 세로(모바일): 내 팀은 아래 절반, 상대는 위 절반(좌우 반전)
-        const mobileTop = isOpponent ? 50 - y / 2 : 50 + y / 2;
-        const mobileLeft = isOpponent ? 100 - x : x;
-        // 가로(데스크톱): 내 팀은 왼쪽 절반, 상대는 오른쪽 절반(상하 반전)
+        // 모바일(반쪽 코트): 한 팀만 보이므로 반전 없이 위 = 공격, 아래 = 골키퍼.
+        // 폭이 좁아 같은 줄 선수끼리 겹치지 않도록 좌우로 조금 넓히고, 가장자리는 잘리지 않게 제한
+        const mobileTop = y;
+        const mobileLeft = Math.min(92, Math.max(8, 50 + (x - 50) * 1.12));
+        // 데스크톱(가로): 내 팀은 왼쪽 절반, 상대는 오른쪽 절반(상하 반전)
         const desktopLeft = isOpponent ? 50 + y / 2 : 50 - y / 2;
         const desktopTop = isOpponent ? 100 - x : x;
 
@@ -138,7 +139,9 @@ function TeamPlayers({ players, sppositionMap, isOpponent }: TeamPlayersProps) {
                 "--d-top": `${desktopTop}%`,
               } as CSSProperties
             }
-            className="absolute top-[var(--m-top)] left-[var(--m-left)] flex w-13 -translate-x-1/2 -translate-y-1/2 flex-col items-center rounded-md border border-white/10 bg-black/60 p-1 text-center shadow-md backdrop-blur-sm transition-transform hover:z-20 hover:scale-110 sm:w-16 lg:top-[var(--d-top)] lg:left-[var(--d-left)]"
+            className={`absolute top-[var(--m-top)] left-[var(--m-left)] w-13 -translate-x-1/2 -translate-y-1/2 flex-col items-center rounded-md border bg-black/65 p-1 text-center shadow-md backdrop-blur-sm transition-transform hover:z-20 hover:scale-110 lg:top-[var(--d-top)] lg:left-[var(--d-left)] lg:flex lg:w-14 ${
+              isMobileVisible ? "flex" : "hidden"
+            } ${isOpponent ? "border-white/10" : "border-brand/50"}`}
           >
             <div className="flex w-full items-center justify-between gap-0.5">
               <span
@@ -151,7 +154,7 @@ function TeamPlayers({ players, sppositionMap, isOpponent }: TeamPlayersProps) {
               </span>
             </div>
 
-            <div className="my-0.5 flex h-7 w-7 justify-center sm:h-9 sm:w-9">
+            <div className="my-0.5 flex h-6 w-6 justify-center lg:h-7 lg:w-7">
               <PlayerImage spid={player.spId} className="h-full" />
             </div>
 
@@ -167,7 +170,7 @@ function TeamPlayers({ players, sppositionMap, isOpponent }: TeamPlayersProps) {
 
             {/* 골·어시스트는 있을 때만 표시 */}
             {(goal > 0 || assist > 0) && (
-              <div className="mt-0.5 flex gap-1 text-[10px] leading-tight font-bold text-white tabular-nums">
+              <div className="flex gap-1 text-[10px] leading-tight font-bold text-white tabular-nums">
                 {goal > 0 && <span>⚽{goal}</span>}
                 {assist > 0 && <span>👟{assist}</span>}
               </div>
@@ -179,7 +182,7 @@ function TeamPlayers({ players, sppositionMap, isOpponent }: TeamPlayersProps) {
   );
 }
 
-const titleClass = "text-fg-secondary truncate text-sm font-semibold";
+const PITCH_WIDTH = "lg:max-w-[920px]";
 
 export function FieldLayout({
   myTitle,
@@ -188,37 +191,80 @@ export function FieldLayout({
   opponentPlayers,
   sppositionMap,
 }: FieldLayoutProps) {
+  // 모바일은 한 번에 한 팀만 보여준다
+  const [mobileTeam, setMobileTeam] = useState<"my" | "opponent">("my");
+
   return (
-    <div className="mx-auto flex w-full max-w-sm flex-col gap-3 lg:max-w-none">
-      {/* 모바일: 상대 이름은 보드 위, 내 이름은 보드 아래 / 데스크톱: 좌(나) 우(상대) */}
-      <div className="flex justify-center lg:justify-between">
-        <h4 className={`${titleClass} hidden lg:block`}>
-          <span className="bg-brand mr-1.5 inline-block size-2 rounded-full" />
+    <div className="space-y-3">
+      <div className={`mx-auto ${PITCH_WIDTH}`}>
+        <MatchHighlights
+          myTitle={myTitle}
+          myPlayers={myPlayers}
+          opponentTitle={opponentTitle}
+          opponentPlayers={opponentPlayers}
+        />
+      </div>
+
+      {/* 모바일: 팀 전환 */}
+      <div
+        role="tablist"
+        aria-label="스쿼드 팀 선택"
+        className="bg-surface-2 mx-auto grid max-w-sm grid-cols-2 rounded-full p-1 lg:hidden"
+      >
+        {(
+          [
+            ["my", myTitle],
+            ["opponent", opponentTitle],
+          ] as const
+        ).map(([key, title]) => (
+          <button
+            key={key}
+            role="tab"
+            aria-selected={mobileTeam === key}
+            onClick={() => setMobileTeam(key)}
+            className={`h-8 cursor-pointer truncate rounded-full px-3 text-sm font-semibold transition-colors ${
+              mobileTeam === key
+                ? key === "my"
+                  ? "bg-brand text-primary-foreground"
+                  : "bg-surface-3 text-fg"
+                : "text-fg-tertiary"
+            }`}
+          >
+            {title}
+          </button>
+        ))}
+      </div>
+
+      {/* 데스크톱: 팀 이름 */}
+      <div
+        className={`mx-auto hidden items-center justify-between text-sm font-semibold lg:flex ${PITCH_WIDTH}`}
+      >
+        <span className="text-fg-secondary flex items-center gap-1.5">
+          <span className="bg-brand size-2 rounded-full" />
           {myTitle}
-        </h4>
-        <h4 className={titleClass}>{opponentTitle}</h4>
+        </span>
+        <span className="text-fg-tertiary">{opponentTitle}</span>
       </div>
 
       {/* 잔디 줄무늬: 모바일은 가로줄, 데스크톱은 세로줄 */}
-      <div className="relative aspect-[3/10] w-full overflow-hidden rounded-lg bg-[repeating-linear-gradient(0deg,#123f2b_0_10%,#164a33_10%_20%)] lg:aspect-[16/10] lg:bg-[repeating-linear-gradient(90deg,#123f2b_0_10%,#164a33_10%_20%)]">
-        <VerticalPitch />
+      <div
+        className={`relative mx-auto aspect-[5/8] w-full max-w-sm overflow-hidden rounded-lg bg-[repeating-linear-gradient(0deg,#123f2b_0_10%,#164a33_10%_20%)] lg:aspect-[8/5] lg:bg-[repeating-linear-gradient(90deg,#123f2b_0_6.25%,#164a33_6.25%_12.5%)] ${PITCH_WIDTH}`}
+      >
+        <HalfPitch />
         <HorizontalPitch />
         <TeamPlayers
           players={myPlayers}
           sppositionMap={sppositionMap}
           isOpponent={false}
+          isMobileVisible={mobileTeam === "my"}
         />
         <TeamPlayers
           players={opponentPlayers}
           sppositionMap={sppositionMap}
           isOpponent
+          isMobileVisible={mobileTeam === "opponent"}
         />
       </div>
-
-      <h4 className={`${titleClass} text-center lg:hidden`}>
-        <span className="bg-brand mr-1.5 inline-block size-2 rounded-full" />
-        {myTitle}
-      </h4>
     </div>
   );
 }
