@@ -1,4 +1,5 @@
 import { BarChart3, History, Shirt } from "lucide-react";
+import { Link } from "react-router";
 import { SearchForm } from "@/components/SearchForm";
 import { RecentSearches } from "@/components/RecentSearches";
 
@@ -20,6 +21,10 @@ const FEATURES = [
     desc: "슈팅·패스·점유율 경향",
   },
 ];
+
+// 처음 온 사람(채용 담당자 등)은 구단주명을 모르니, 눌러서 바로 결과를 볼 수 있는 예시
+// 실제로 최근 경기 기록이 있는 구단주명을 넣어야 한다. 비어 있으면 영역을 숨긴다
+const EXAMPLE_NICKNAMES: string[] = [];
 
 export default function SearchPage() {
   return (
@@ -45,6 +50,20 @@ export default function SearchPage() {
 
         <div className="space-y-4">
           <SearchForm isLoading={false} />
+          {EXAMPLE_NICKNAMES.length > 0 && (
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <span className="text-fg-tertiary text-xs">예시로 둘러보기</span>
+              {EXAMPLE_NICKNAMES.map((nickname) => (
+                <Link
+                  key={nickname}
+                  to={`/search/${encodeURIComponent(nickname)}`}
+                  className="border-brand-strong/40 text-brand hover:bg-brand-weak rounded-full border px-3 py-1 text-sm font-semibold transition-colors"
+                >
+                  {nickname}
+                </Link>
+              ))}
+            </div>
+          )}
           <RecentSearches />
         </div>
 

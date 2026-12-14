@@ -10,7 +10,7 @@ export function RecentSearches() {
 
   return (
     <div className="flex flex-wrap items-center justify-center gap-2">
-      <span className="text-fg-weak text-xs">최근 검색</span>
+      <span className="text-fg-tertiary text-xs">최근 검색</span>
       {recent.map((nickname) => (
         <span
           key={nickname}
