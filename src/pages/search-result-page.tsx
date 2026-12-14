@@ -7,9 +7,18 @@ import { Button } from "@/components/ui/button";
 import { MatchList } from "@/components/MatchList";
 import axios from "axios";
 import type { DivisionMeta } from "@/types/nexon";
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { RecentForm } from "@/components/RecentForm";
 import { useRecentSearchStore } from "@/stores/useRecentSearchStore";
+import { CurrentSquad } from "@/components/CurrentSquad";
+
+// 모바일은 화면이 좁아서 탭으로 하나씩, 데스크톱은 전부 펼쳐서 보여준다
+const TABS = [
+  ["squad", "내 스쿼드"],
+  ["stats", "통계"],
+  ["matches", "경기 기록"],
+] as const;
+type TabKey = (typeof TABS)[number][0];
 
 // recharts 가 커서 검색 결과 페이지 진입 시에만 로드
 const PlayStyleChart = lazy(() =>
@@ -21,6 +30,10 @@ export function SearchResultPage() {
   const { nickname } = useParams<{ nickname: string }>();
   const decodedNickname = nickname ? decodeURIComponent(nickname) : "";
   const selectedMatchType = useSearchStore((state) => state.selectedMatchType);
+  const [tab, setTab] = useState<TabKey>("squad");
+  // 모바일에서 선택 안 된 탭은 숨김 (lg 이상에서는 항상 표시)
+  const panelClass = (key: TabKey) =>
+    tab === key ? "block" : "hidden lg:block";
 
   const {
     ouid,
@@ -98,22 +111,61 @@ export function SearchResultPage() {
 
       {ouid && <MatchTypeFilter matchTypes={matchTypes} />}
 
+      {/* 모바일 탭 */}
       {ouid && (
-        <Suspense
-          fallback={
-            <div className="bg-surface-1 h-96 animate-pulse rounded-xl" />
-          }
+        <div
+          role="tablist"
+          aria-label="검색 결과 보기"
+          className="bg-surface-2 grid grid-cols-3 rounded-full p-1 lg:hidden"
         >
-          <PlayStyleChart matchIds={matchIds} ouid={ouid} />
-        </Suspense>
+          {TABS.map(([key, label]) => (
+            <button
+              key={key}
+              role="tab"
+              aria-selected={tab === key}
+              onClick={() => setTab(key)}
+              className={`h-9 cursor-pointer rounded-full text-sm font-semibold transition-colors ${
+                tab === key
+                  ? "bg-brand text-primary-foreground"
+                  : "text-fg-tertiary"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       )}
 
-      <MatchList
-        key={`${ouid}-${selectedMatchType}`}
-        matchIds={matchIds}
-        ouid={ouid}
-        sppositionMap={sppositionMap}
-      />
+      {ouid && (
+        <div className="grid gap-8 lg:grid-cols-2 lg:items-start">
+          <div className={panelClass("squad")}>
+            <CurrentSquad
+              key={`${ouid}-${selectedMatchType}`}
+              matchIds={matchIds}
+              ouid={ouid}
+              sppositionMap={sppositionMap}
+            />
+          </div>
+          <div className={panelClass("stats")}>
+            <Suspense
+              fallback={
+                <div className="bg-surface-1 h-96 animate-pulse rounded-xl" />
+              }
+            >
+              <PlayStyleChart matchIds={matchIds} ouid={ouid} />
+            </Suspense>
+          </div>
+        </div>
+      )}
+
+      <div className={panelClass("matches")}>
+        <MatchList
+          key={`${ouid}-${selectedMatchType}`}
+          matchIds={matchIds}
+          ouid={ouid}
+          sppositionMap={sppositionMap}
+        />
+      </div>
     </div>
   );
 }
