@@ -8,6 +8,7 @@ import axios from "axios";
 import type { DivisionMeta } from "@/types/nexon";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { RecentForm } from "@/components/RecentForm";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useRecentSearchStore } from "@/stores/useRecentSearchStore";
 import { CurrentSquad } from "@/components/CurrentSquad";
 
@@ -28,6 +29,7 @@ const PlayStyleChart = lazy(() =>
 export function SearchResultPage() {
   const { nickname } = useParams<{ nickname: string }>();
   const decodedNickname = nickname ? decodeURIComponent(nickname) : "";
+  useDocumentTitle(decodedNickname ? `${decodedNickname} 전적` : undefined);
   const selectedMatchType = useSearchStore((state) => state.selectedMatchType);
   const [tab, setTab] = useState<TabKey>("squad");
   // 모바일에서 선택 안 된 탭은 숨김 (lg 이상에서는 항상 표시)
