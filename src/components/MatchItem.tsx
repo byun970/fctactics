@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { formatKstDate } from "@/utils/date";
 import { FieldLayout } from "./FieldLayout";
-import { useMatchDetail } from "@/hooks/useUserMatches";
+import { useMatchDetail, useSpidNameMap } from "@/hooks/useUserMatches";
+import { isStarter, shortName } from "@/utils/player";
 
 interface MatchItemProps {
   matchId: string;
@@ -23,6 +24,7 @@ const hasStatus = (player: Player) => !!player.status;
 
 export function MatchItem({ matchId, ouid, sppositionMap }: MatchItemProps) {
   const { data: match, isLoading, isError } = useMatchDetail(matchId);
+  const spidNameMap = useSpidNameMap();
   const [isOpen, setIsOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -52,6 +54,26 @@ export function MatchItem({ matchId, ouid, sppositionMap }: MatchItemProps) {
   const opponentPlayers: Player[] = opponentInfo?.player ?? [];
 
   const result = myInfo?.matchDetail?.matchResult;
+
+  // 펼치지 않아도 경기 흐름을 알 수 있게 점유율·슈팅·내 팀 최고 평점 선수를 한 줄에 요약
+  const possession = myInfo?.matchDetail?.possession;
+  const shots = myInfo?.shoot?.shootTotal;
+  const myBest = myPlayers
+    .filter((p) => isStarter(p) && p.status)
+    .reduce<Player | null>(
+      (best, p) =>
+        !best ||
+        Number(p.status.spRating ?? 0) > Number(best.status.spRating ?? 0)
+          ? p
+          : best,
+      null,
+    );
+  const summary = [
+    possession != null && `점유율 ${possession}%`,
+    shots != null && `슈팅 ${shots}`,
+    myBest &&
+      `MOM ${shortName(spidNameMap[myBest.spId] ?? "정보없음")} ★${Number(myBest.status.spRating ?? 0).toFixed(1)}`,
+  ].filter(Boolean);
   const config = (result && RESULT_CONFIG[result]) || RESULT_CONFIG["무"];
 
   return (
@@ -75,9 +97,18 @@ export function MatchItem({ matchId, ouid, sppositionMap }: MatchItemProps) {
           <span className="text-fg-secondary block truncate text-[15px] font-semibold">
             vs {opponentInfo?.nickname ?? "상대"}
           </span>
-          <span className="text-fg-tertiary block text-xs">
+          <span className="text-fg-tertiary block truncate text-xs">
             {formatKstDate(match.matchDate)}
+            {summary.length > 0 && (
+              <span className="hidden sm:inline"> · {summary.join(" · ")}</span>
+            )}
           </span>
+          {/* 모바일은 폭이 좁아 요약을 한 줄 아래로 */}
+          {summary.length > 0 && (
+            <span className="text-fg-tertiary block truncate text-xs sm:hidden">
+              {summary.join(" · ")}
+            </span>
+          )}
         </span>
 
         <span className="text-fg shrink-0 text-xl font-extrabold tabular-nums sm:text-2xl">

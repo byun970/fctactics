@@ -1,9 +1,8 @@
 import { useUserMatches } from "@/hooks/useUserMatches";
 import { useSearchStore } from "@/stores/useSearchStore";
 import { MatchTypeFilter } from "@/components/MatchTypeFilter";
-import { Loader2, Search } from "lucide-react";
-import { Link, useParams } from "react-router";
-import { Button } from "@/components/ui/button";
+import { useParams } from "react-router";
+import { SearchForm } from "@/components/SearchForm";
 import { MatchList } from "@/components/MatchList";
 import axios from "axios";
 import type { DivisionMeta } from "@/types/nexon";
@@ -59,13 +58,8 @@ export function SearchResultPage() {
 
   const divisionName = matchedDivision?.divisionName ?? "기록 없음";
 
-  if (isLoading)
-    return (
-      <div className="flex min-h-[60vh] w-full flex-col items-center justify-center gap-3">
-        <Loader2 className="text-brand size-8 animate-spin" />
-        <p className="text-fg-tertiary text-sm">결과 불러오는 중...</p>
-      </div>
-    );
+  // 전체 스피너 대신 실제 화면과 같은 뼈대를 먼저 보여줘서 레이아웃이 튀지 않게 한다
+  if (isLoading) return <ResultSkeleton />;
 
   const getErrorMessage = () => {
     if (!isError) return null;
@@ -81,9 +75,10 @@ export function SearchResultPage() {
         <p className="text-fg-secondary text-base font-semibold">
           {getErrorMessage()}
         </p>
-        <Button asChild variant="secondary">
-          <Link to="/">다시 검색하기</Link>
-        </Button>
+        {/* 홈으로 돌아가지 않고 이 자리에서 바로 다시 검색 */}
+        <div className="w-full max-w-sm">
+          <SearchForm variant="compact" />
+        </div>
       </div>
     );
   }
@@ -91,7 +86,7 @@ export function SearchResultPage() {
   return (
     <div className="space-y-8">
       {/* 프로필 */}
-      <section className="flex items-start justify-between gap-4">
+      <section>
         <div className="min-w-0 space-y-2">
           <span className="border-brand-strong/40 text-brand inline-block rounded border px-2 py-0.5 text-xs font-bold">
             {divisionName}
@@ -101,12 +96,6 @@ export function SearchResultPage() {
           </h1>
           {ouid && <RecentForm matchIds={matchIds} ouid={ouid} />}
         </div>
-        <Button asChild variant="secondary" size="sm" className="shrink-0">
-          <Link to="/">
-            <Search />
-            다시 검색
-          </Link>
-        </Button>
       </section>
 
       {ouid && <MatchTypeFilter matchTypes={matchTypes} />}
@@ -137,7 +126,7 @@ export function SearchResultPage() {
       )}
 
       {ouid && (
-        <div className="grid gap-8 lg:grid-cols-2 lg:items-start">
+        <div className="grid gap-8 lg:grid-cols-2 lg:items-stretch">
           <div className={panelClass("squad")}>
             <CurrentSquad
               key={`${ouid}-${selectedMatchType}`}
@@ -146,7 +135,7 @@ export function SearchResultPage() {
               sppositionMap={sppositionMap}
             />
           </div>
-          <div className={panelClass("stats")}>
+          <div className={`${panelClass("stats")} lg:h-full`}>
             <Suspense
               fallback={
                 <div className="bg-surface-1 h-96 animate-pulse rounded-xl" />
@@ -165,6 +154,37 @@ export function SearchResultPage() {
           ouid={ouid}
           sppositionMap={sppositionMap}
         />
+      </div>
+    </div>
+  );
+}
+
+function ResultSkeleton() {
+  return (
+    <div className="space-y-8" aria-busy="true" aria-label="결과 불러오는 중">
+      <div className="space-y-3">
+        <div className="bg-surface-2 h-5 w-20 animate-pulse rounded" />
+        <div className="bg-surface-2 h-8 w-48 animate-pulse rounded" />
+        <div className="flex gap-1">
+          {Array.from({ length: 10 }, (_, i) => (
+            <div
+              key={i}
+              className="bg-surface-2 size-6 animate-pulse rounded"
+            />
+          ))}
+        </div>
+      </div>
+      <div className="flex gap-2">
+        {Array.from({ length: 4 }, (_, i) => (
+          <div
+            key={i}
+            className="bg-surface-2 h-9 w-24 animate-pulse rounded-full"
+          />
+        ))}
+      </div>
+      <div className="grid gap-8 lg:grid-cols-2">
+        <div className="bg-surface-1 h-[480px] animate-pulse rounded-xl" />
+        <div className="bg-surface-1 hidden h-[480px] animate-pulse rounded-xl lg:block" />
       </div>
     </div>
   );

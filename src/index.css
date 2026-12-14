@@ -11,138 +11,141 @@
  *   bg-canvas / bg-surface-1~3 / text-fg-secondary / text-brand / border-line ...
  */
 @theme inline {
-    --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-    --font-heading: var(--font-sans);
+  --font-sans:
+    "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+    "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-heading: var(--font-sans);
 
-    /* 브랜드 */
-    --color-brand: var(--brand);
-    --color-brand-strong: var(--brand-strong);
-    --color-brand-weak: var(--brand-weak);
-    --color-brand-weakest: var(--brand-weakest);
+  /* 브랜드 */
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-weak: var(--brand-weak);
+  --color-brand-weakest: var(--brand-weakest);
 
-    /* 면 (어두운 순서) */
-    --color-canvas: var(--canvas);
-    --color-surface-1: var(--surface-1);
-    --color-surface-2: var(--surface-2);
-    --color-surface-3: var(--surface-3);
+  /* 면 (어두운 순서) */
+  --color-canvas: var(--canvas);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
 
-    /* 글자 */
-    --color-fg: var(--fg);
-    --color-fg-secondary: var(--fg-secondary);
-    --color-fg-tertiary: var(--fg-tertiary);
-    --color-fg-weak: var(--fg-weak);
+  /* 글자 */
+  --color-fg: var(--fg);
+  --color-fg-secondary: var(--fg-secondary);
+  --color-fg-tertiary: var(--fg-tertiary);
+  --color-fg-weak: var(--fg-weak);
 
-    /* 테두리 */
-    --color-line: var(--line);
-    --color-line-strong: var(--line-strong);
+  /* 테두리 */
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
 
-    /* 결과 */
-    --color-win: var(--win);
-    --color-lose: var(--lose);
-    --color-draw: var(--draw);
+  /* 결과 */
+  --color-win: var(--win);
+  --color-lose: var(--lose);
+  --color-draw: var(--draw);
 
-    /* shadcn 연결 */
-    --color-ring: var(--ring);
-    --color-input: var(--input);
-    --color-border: var(--border);
-    --color-destructive: var(--destructive);
-    --color-accent-foreground: var(--accent-foreground);
-    --color-accent: var(--accent);
-    --color-muted-foreground: var(--muted-foreground);
-    --color-muted: var(--muted);
-    --color-secondary-foreground: var(--secondary-foreground);
-    --color-secondary: var(--secondary);
-    --color-primary-foreground: var(--primary-foreground);
-    --color-primary: var(--primary);
-    --color-popover-foreground: var(--popover-foreground);
-    --color-popover: var(--popover);
-    --color-card-foreground: var(--card-foreground);
-    --color-card: var(--card);
-    --color-foreground: var(--foreground);
-    --color-background: var(--background);
-    --color-chart-1: var(--chart-1);
+  /* shadcn 연결 */
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --color-chart-1: var(--chart-1);
 
-    --radius-sm: calc(var(--radius) * 0.6);
-    --radius-md: calc(var(--radius) * 0.8);
-    --radius-lg: var(--radius);
-    --radius-xl: calc(var(--radius) * 1.5);
-    --radius-2xl: calc(var(--radius) * 2);
-    --radius-3xl: calc(var(--radius) * 3);
-    --radius-4xl: calc(var(--radius) * 4);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.5);
+  --radius-2xl: calc(var(--radius) * 2);
+  --radius-3xl: calc(var(--radius) * 3);
+  --radius-4xl: calc(var(--radius) * 4);
 }
 
 :root {
-    color-scheme: dark;
+  color-scheme: dark;
 
-    /* 브랜드 — 네온 그린은 강조에만 쓴다 */
-    --brand: #2cf0a6;          /* 1차 버튼, 선택 상태, 승리, 핵심 숫자 */
-    --brand-strong: #1fcb89;   /* 포커스 테두리, 호버된 브랜드 면 */
-    --brand-weak: #0f3d2d;     /* 브랜드 칩 배경 */
-    --brand-weakest: #0b2a20;  /* 아주 옅은 브랜드 배경 */
+  /* 브랜드 — 네온 그린은 강조에만 쓴다 */
+  --brand: #2cf0a6; /* 1차 버튼, 선택 상태, 핵심 숫자 */
+  --brand-strong: #1fcb89; /* 포커스 테두리, 호버된 브랜드 면 */
+  --brand-weak: #0f3d2d; /* 브랜드 칩 배경 */
+  --brand-weakest: #0b2a20; /* 아주 옅은 브랜드 배경 */
 
-    /* 면 — 한 단계씩 밝아지며 깊이를 표현 */
-    --canvas: #0e1012;         /* 페이지 배경 */
-    --surface-1: #16181b;      /* 카드 */
-    --surface-2: #1e2124;      /* 카드 안 타일, 2차 버튼 */
-    --surface-3: #2a2e33;      /* 호버, 강한 면 */
+  /* 면 — 한 단계씩 밝아지며 깊이를 표현 */
+  --canvas: #0e1012; /* 페이지 배경 */
+  --surface-1: #16181b; /* 카드 */
+  --surface-2: #1e2124; /* 카드 안 타일, 2차 버튼 */
+  --surface-3: #2a2e33; /* 호버, 강한 면 */
 
-    /* 글자 — 쿨톤 */
-    --fg: #f5f7fa;             /* 제목, 본문 */
-    --fg-secondary: #d7dce4;   /* 일반 텍스트 */
-    --fg-tertiary: #9aa3b2;    /* 라벨, 날짜, 설명 */
-    --fg-weak: #6a7282;        /* 비활성, placeholder */
+  /* 글자 — 쿨톤 */
+  --fg: #f5f7fa; /* 제목, 본문 */
+  --fg-secondary: #d7dce4; /* 일반 텍스트 */
+  --fg-tertiary: #9aa3b2; /* 라벨, 날짜, 설명 */
+  --fg-weak: #6a7282; /* 비활성, placeholder */
 
-    /* 테두리 */
-    --line: #26292e;
-    --line-strong: #383c42;
+  /* 테두리 */
+  --line: #26292e;
+  --line-strong: #383c42;
 
-    /* 결과 */
-    --win: var(--brand);
-    --lose: #ff5c61;
-    --draw: var(--fg-tertiary);
+  /* 결과 */
+  /* 승리를 브랜드 색과 분리: 초록이 '강조'인지 '승리'인지 헷갈리지 않게 (전적 사이트 관례인 승=파랑/패=빨강) */
+  --win: #4c9bff;
+  --lose: #ff5c61;
+  --draw: var(--fg-tertiary);
 
-    /* shadcn 기본 토큰 */
-    --background: var(--canvas);
-    --foreground: var(--fg);
-    --card: var(--surface-1);
-    --card-foreground: var(--fg);
-    --popover: var(--surface-2);
-    --popover-foreground: var(--fg);
-    --primary: var(--brand);
-    --primary-foreground: #06120d;
-    --secondary: var(--surface-2);
-    --secondary-foreground: var(--fg);
-    --muted: var(--surface-2);
-    --muted-foreground: var(--fg-tertiary);
-    --accent: var(--surface-3);
-    --accent-foreground: var(--fg);
-    --destructive: var(--lose);
-    --border: var(--line);
-    --input: var(--line-strong);
-    --ring: var(--brand-strong);
-    --chart-1: var(--brand);
-    --radius: 0.5rem;
+  /* shadcn 기본 토큰 */
+  --background: var(--canvas);
+  --foreground: var(--fg);
+  --card: var(--surface-1);
+  --card-foreground: var(--fg);
+  --popover: var(--surface-2);
+  --popover-foreground: var(--fg);
+  --primary: var(--brand);
+  --primary-foreground: #06120d;
+  --secondary: var(--surface-2);
+  --secondary-foreground: var(--fg);
+  --muted: var(--surface-2);
+  --muted-foreground: var(--fg-tertiary);
+  --accent: var(--surface-3);
+  --accent-foreground: var(--fg);
+  --destructive: var(--lose);
+  --border: var(--line);
+  --input: var(--line-strong);
+  --ring: var(--brand-strong);
+  --chart-1: var(--brand);
+  --radius: 0.5rem;
 }
 
 @layer base {
-    * {
-        @apply border-border outline-ring/50;
-    }
-    html {
-        @apply font-sans;
-        letter-spacing: -0.01em;
-    }
-    body {
-        @apply bg-background text-foreground antialiased;
-    }
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    letter-spacing: -0.01em;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
 }
 
 @layer utilities {
-    /* 가로 스크롤 탭에서 스크롤바 숨기기 */
-    .no-scrollbar {
-        scrollbar-width: none;
-    }
-    .no-scrollbar::-webkit-scrollbar {
-        display: none;
-    }
+  /* 가로 스크롤 탭에서 스크롤바 숨기기 */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
 }

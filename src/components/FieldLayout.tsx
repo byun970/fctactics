@@ -9,6 +9,7 @@ import {
 } from "@/constants/position";
 import { useSpidNameMap } from "@/hooks/useUserMatches";
 import { isStarter, shortName } from "@/utils/player";
+import { PlayerDetailDialog, type PlayerDetail } from "./PlayerDetailDialog";
 
 interface FieldLayoutProps {
   myTitle: string;
@@ -76,6 +77,7 @@ interface TeamPlayersProps {
   isOpponent: boolean;
   /** 모바일에서 지금 보이는 팀인지 (데스크톱은 항상 두 팀 모두 표시) */
   isMobileVisible: boolean;
+  onSelect: (detail: PlayerDetail) => void;
 }
 
 function TeamPlayers({
@@ -83,6 +85,7 @@ function TeamPlayers({
   sppositionMap,
   isOpponent,
   isMobileVisible,
+  onSelect,
 }: TeamPlayersProps) {
   const spidNameMap = useSpidNameMap();
   const mainPlayers = players.filter(isStarter);
@@ -128,9 +131,40 @@ function TeamPlayers({
         const assist = player.status?.assist ?? 0;
 
         return (
-          <div
+          <button
+            type="button"
             key={player.spId}
-            title={fullName}
+            aria-label={`${fullName} 이 경기 기록`}
+            onClick={() => {
+              const st = player.status;
+              onSelect({
+                spId: player.spId,
+                name: fullName,
+                positionLabel,
+                grade: player.spGrade || 1,
+                caption: "이 경기 기록",
+                rows: [
+                  { label: "평점", value: st?.spRating ?? "-" },
+                  { label: "골 · 도움", value: `${goal} · ${assist}` },
+                  {
+                    label: "슈팅 (유효)",
+                    value: `${st?.shoot ?? 0} (${st?.effectiveShoot ?? 0})`,
+                  },
+                  {
+                    label: "패스 성공",
+                    value: `${st?.passSuccess ?? 0}/${st?.passTry ?? 0}`,
+                  },
+                  {
+                    label: "드리블 성공",
+                    value: `${st?.dribbleSuccess ?? 0}/${st?.dribbleTry ?? 0}`,
+                  },
+                  {
+                    label: "태클 · 블락",
+                    value: `${st?.tackle ?? 0} · ${st?.block ?? 0}`,
+                  },
+                ],
+              });
+            }}
             style={
               {
                 "--m-left": `${mobileLeft}%`,
@@ -139,7 +173,7 @@ function TeamPlayers({
                 "--d-top": `${desktopTop}%`,
               } as CSSProperties
             }
-            className={`absolute top-[var(--m-top)] left-[var(--m-left)] w-13 -translate-x-1/2 -translate-y-1/2 flex-col items-center rounded-md border bg-black/65 p-1 text-center shadow-md backdrop-blur-sm transition-transform hover:z-20 hover:scale-110 lg:top-[var(--d-top)] lg:left-[var(--d-left)] lg:flex lg:w-14 ${
+            className={`absolute top-[var(--m-top)] left-[var(--m-left)] w-14 -translate-x-1/2 -translate-y-1/2 cursor-pointer flex-col items-center rounded-md border bg-black/65 p-1 text-center shadow-md backdrop-blur-sm transition-transform hover:z-20 hover:scale-110 lg:top-[var(--d-top)] lg:left-[var(--d-left)] lg:flex lg:w-14 ${
               isMobileVisible ? "flex" : "hidden"
             } ${isOpponent ? "border-white/10" : "border-brand/50"}`}
           >
@@ -158,24 +192,24 @@ function TeamPlayers({
               <PlayerImage spid={player.spId} className="h-full" />
             </div>
 
-            <div className="w-full truncate text-[10px] leading-tight font-semibold text-white">
+            <div className="w-full truncate text-[11px] leading-tight font-semibold text-white">
               {shortName(fullName)}
             </div>
 
             <div
-              className={`w-full text-[10px] leading-tight font-bold tabular-nums ${ratingColorClass}`}
+              className={`w-full text-[11px] leading-tight font-bold tabular-nums ${ratingColorClass}`}
             >
               ★ {player.status?.spRating ?? "0.0"}
             </div>
 
-            {/* 골·어시스트는 있을 때만 표시 */}
+            {/* 골(G)·어시스트(A)는 있을 때만 표시. 이모지 대신 축구 기록에서 흔히 쓰는 약어 */}
             {(goal > 0 || assist > 0) && (
-              <div className="flex gap-1 text-[10px] leading-tight font-bold text-white tabular-nums">
-                {goal > 0 && <span>⚽{goal}</span>}
-                {assist > 0 && <span>👟{assist}</span>}
+              <div className="flex gap-1 text-[11px] leading-tight font-bold text-white tabular-nums">
+                {goal > 0 && <span>G{goal}</span>}
+                {assist > 0 && <span>A{assist}</span>}
               </div>
             )}
-          </div>
+          </button>
         );
       })}
     </>
@@ -193,6 +227,7 @@ export function FieldLayout({
 }: FieldLayoutProps) {
   // 모바일은 한 번에 한 팀만 보여준다
   const [mobileTeam, setMobileTeam] = useState<"my" | "opponent">("my");
+  const [detail, setDetail] = useState<PlayerDetail | null>(null);
 
   return (
     <div className="space-y-3">
@@ -257,14 +292,22 @@ export function FieldLayout({
           sppositionMap={sppositionMap}
           isOpponent={false}
           isMobileVisible={mobileTeam === "my"}
+          onSelect={setDetail}
         />
         <TeamPlayers
           players={opponentPlayers}
           sppositionMap={sppositionMap}
           isOpponent
           isMobileVisible={mobileTeam === "opponent"}
+          onSelect={setDetail}
         />
       </div>
+
+      <p className="text-fg-tertiary text-center text-xs">
+        선수를 누르면 이 경기 상세 기록
+      </p>
+
+      <PlayerDetailDialog detail={detail} onClose={() => setDetail(null)} />
     </div>
   );
 }

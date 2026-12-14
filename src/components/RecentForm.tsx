@@ -7,7 +7,7 @@ interface RecentFormProps {
 }
 
 const RESULT_STYLE: Record<string, string> = {
-  승: "bg-win text-primary-foreground",
+  승: "bg-win text-white",
   무: "bg-surface-3 text-fg-secondary",
   패: "bg-lose text-white",
 };

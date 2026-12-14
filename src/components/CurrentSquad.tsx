@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { useQueries } from "@tanstack/react-query";
 import {
   matchDetailQueryOptions,
@@ -14,6 +14,7 @@ import { HalfPitch } from "./FieldLayout";
 import { isStarter, shortName } from "@/utils/player";
 import { formatKstDate } from "@/utils/date";
 import type { Player } from "@/types/nexon";
+import { PlayerDetailDialog, type PlayerDetail } from "./PlayerDetailDialog";
 
 interface CurrentSquadProps {
   matchIds: string[];
@@ -37,6 +38,7 @@ export function CurrentSquad({
   sppositionMap,
 }: CurrentSquadProps) {
   const spidNameMap = useSpidNameMap();
+  const [detail, setDetail] = useState<PlayerDetail | null>(null);
 
   // MatchItem·RecentForm 과 같은 queryKey 라 캐시를 공유
   const results = useQueries({
@@ -126,12 +128,36 @@ export function CurrentSquad({
             name={spidNameMap[player.spId] ?? "정보없음"}
             positionLabel={sppositionMap?.[player.spPosition]}
             summary={summaryMap[player.spId]}
+            onSelect={() => {
+              const summary = summaryMap[player.spId];
+              const config =
+                POSITION_GRID_MAP[player.spPosition] ?? DEFAULT_POSITION_CONFIG;
+              setDetail({
+                spId: player.spId,
+                name: spidNameMap[player.spId] ?? "정보없음",
+                positionLabel:
+                  sppositionMap?.[player.spPosition] ?? config.label,
+                grade: player.spGrade || 1,
+                caption: `최근 ${loadedCount}경기 중 선발 기록`,
+                rows: [
+                  { label: "출전", value: `${summary?.apps ?? 0}경기` },
+                  {
+                    label: "평균 평점",
+                    value: summary ? summary.avgRating.toFixed(1) : "-",
+                  },
+                  {
+                    label: "골 · 도움",
+                    value: `${summary?.goals ?? 0} · ${summary?.assists ?? 0}`,
+                  },
+                ],
+              });
+            }}
           />
         ))}
       </div>
 
       <p className="text-fg-tertiary text-center text-xs">
-        ★ 최근 {loadedCount}경기 평균 평점
+        ★ 최근 {loadedCount}경기 평균 평점 · 선수를 누르면 상세 기록
       </p>
 
       {subs.length > 0 && (
@@ -155,6 +181,8 @@ export function CurrentSquad({
           </ul>
         </div>
       )}
+
+      <PlayerDetailDialog detail={detail} onClose={() => setDetail(null)} />
     </section>
   );
 }
@@ -164,18 +192,27 @@ interface SquadCardProps {
   name: string;
   positionLabel?: string;
   summary?: PlayerSummary;
+  onSelect: () => void;
 }
 
-function SquadCard({ player, name, positionLabel, summary }: SquadCardProps) {
+function SquadCard({
+  player,
+  name,
+  positionLabel,
+  summary,
+  onSelect,
+}: SquadCardProps) {
   const config =
     POSITION_GRID_MAP[player.spPosition] ?? DEFAULT_POSITION_CONFIG;
   const left = Math.min(92, Math.max(8, 50 + (config.x - 50) * 1.12));
 
   return (
-    <div
-      title={`${name}${summary ? ` · ${summary.apps}경기 ${summary.goals}골 ${summary.assists}도움` : ""}`}
+    <button
+      type="button"
+      onClick={onSelect}
+      aria-label={`${name} 상세 기록`}
       style={{ left: `${left}%`, top: `${config.y}%` } as CSSProperties}
-      className="border-brand/50 absolute flex w-13 -translate-x-1/2 -translate-y-1/2 flex-col items-center rounded-md border bg-black/65 p-1 text-center shadow-md backdrop-blur-sm"
+      className="border-brand/50 hover:border-brand absolute flex w-14 -translate-x-1/2 -translate-y-1/2 cursor-pointer flex-col items-center rounded-md border bg-black/65 p-1 text-center shadow-md backdrop-blur-sm transition-transform hover:z-20 hover:scale-110"
     >
       <div className="flex w-full items-center justify-between gap-0.5">
         <span
@@ -190,14 +227,14 @@ function SquadCard({ player, name, positionLabel, summary }: SquadCardProps) {
       <div className="my-0.5 flex h-6 w-6 justify-center">
         <PlayerImage spid={player.spId} className="h-full" />
       </div>
-      <div className="w-full truncate text-[10px] leading-tight font-semibold text-white">
+      <div className="w-full truncate text-[11px] leading-tight font-semibold text-white">
         {shortName(name)}
       </div>
       {summary && (
-        <div className="w-full text-[10px] leading-tight font-bold text-white/80 tabular-nums">
+        <div className="w-full text-[11px] leading-tight font-bold text-white/80 tabular-nums">
           ★ {summary.avgRating.toFixed(1)}
         </div>
       )}
-    </div>
+    </button>
   );
 }
