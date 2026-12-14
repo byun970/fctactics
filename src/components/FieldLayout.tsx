@@ -21,10 +21,10 @@ interface FieldLayoutProps {
 const DOT = "rgba(255,255,255,0.4)";
 
 // 모바일: 한 팀씩 반쪽 코트 (위 = 하프라인, 아래 = 우리 골대)
-function HalfPitch() {
+export function HalfPitch({ className = "lg:hidden" }: { className?: string }) {
   return (
     <svg
-      className="pointer-events-none absolute inset-0 h-full w-full stroke-white/25 lg:hidden"
+      className={`pointer-events-none absolute inset-0 h-full w-full stroke-white/25 ${className}`}
       strokeWidth="1.2"
       fill="none"
       viewBox="0 0 100 160"

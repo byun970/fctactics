@@ -1,0 +1,203 @@
+import type { CSSProperties } from "react";
+import { useQueries } from "@tanstack/react-query";
+import {
+  matchDetailQueryOptions,
+  useSpidNameMap,
+} from "@/hooks/useUserMatches";
+import {
+  DEFAULT_POSITION_CONFIG,
+  POSITION_GRID_MAP,
+  getPositionColorClass,
+} from "@/constants/position";
+import { PlayerImage } from "./PlayerImage";
+import { HalfPitch } from "./FieldLayout";
+import { isStarter, shortName } from "@/utils/player";
+import { formatKstDate } from "@/utils/date";
+import type { Player } from "@/types/nexon";
+
+interface CurrentSquadProps {
+  matchIds: string[];
+  ouid: string;
+  sppositionMap?: Record<number, string>;
+}
+
+interface PlayerSummary {
+  apps: number;
+  avgRating: number;
+  goals: number;
+  assists: number;
+}
+
+// 넥슨 Open API 에는 "현재 스쿼드" 조회가 없어서,
+// 가장 최근 경기에 출전한 라인업을 현재 스쿼드로 보고
+// 최근 경기들에서 같은 선수(spId)의 평균 평점·공격포인트를 함께 보여준다
+export function CurrentSquad({
+  matchIds,
+  ouid,
+  sppositionMap,
+}: CurrentSquadProps) {
+  const spidNameMap = useSpidNameMap();
+
+  // MatchItem·RecentForm 과 같은 queryKey 라 캐시를 공유
+  const results = useQueries({
+    queries: matchIds.map((id) => matchDetailQueryOptions(id)),
+  });
+
+  // 최대 20경기라 매 렌더 계산해도 가벼움
+  // matchIds 는 최신순 → 내 정보가 있는 첫 경기가 가장 최근 라인업
+  const latest = (() => {
+    for (const { data } of results) {
+      const mine = data?.matchInfo.find((m) => m.ouid === ouid);
+      if (mine && mine.player.length > 0) {
+        return { players: mine.player, matchDate: data!.matchDate };
+      }
+    }
+    return null;
+  })();
+
+  const summaryMap = (() => {
+    const acc: Record<
+      number,
+      { apps: number; ratingSum: number; goals: number; assists: number }
+    > = {};
+    for (const { data } of results) {
+      const mine = data?.matchInfo.find((m) => m.ouid === ouid);
+      for (const p of mine?.player ?? []) {
+        if (!isStarter(p)) continue;
+        const s = (acc[p.spId] ??= {
+          apps: 0,
+          ratingSum: 0,
+          goals: 0,
+          assists: 0,
+        });
+        s.apps += 1;
+        s.ratingSum += Number(p.status?.spRating ?? 0);
+        s.goals += p.status?.goal ?? 0;
+        s.assists += p.status?.assist ?? 0;
+      }
+    }
+    const map: Record<number, PlayerSummary> = {};
+    for (const [spId, s] of Object.entries(acc)) {
+      map[Number(spId)] = {
+        apps: s.apps,
+        avgRating: s.apps > 0 ? s.ratingSum / s.apps : 0,
+        goals: s.goals,
+        assists: s.assists,
+      };
+    }
+    return map;
+  })();
+
+  const loadedCount = results.filter((r) => r.data).length;
+  const isLoading = !latest && loadedCount < matchIds.length;
+
+  if (matchIds.length === 0) return null;
+
+  if (isLoading) {
+    return <div className="bg-surface-1 h-[480px] animate-pulse rounded-xl" />;
+  }
+
+  if (!latest) {
+    return (
+      <p className="text-fg-tertiary py-12 text-center text-sm">
+        스쿼드 정보를 찾을 수 없습니다
+      </p>
+    );
+  }
+
+  const starters = latest.players.filter(isStarter);
+  const subs = latest.players.filter((p) => !isStarter(p));
+
+  return (
+    <section className="bg-surface-1 border-line space-y-4 rounded-xl border p-4 sm:p-6">
+      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+        <h2 className="text-fg text-lg font-bold">현재 스쿼드</h2>
+        <span className="text-fg-tertiary text-xs">
+          최근 경기 기준 · {formatKstDate(latest.matchDate)}
+        </span>
+      </div>
+
+      <div className="relative mx-auto aspect-[5/8] w-full max-w-sm overflow-hidden rounded-lg bg-[repeating-linear-gradient(0deg,#123f2b_0_10%,#164a33_10%_20%)]">
+        <HalfPitch className="" />
+        {starters.map((player) => (
+          <SquadCard
+            key={player.spId}
+            player={player}
+            name={spidNameMap[player.spId] ?? "정보없음"}
+            positionLabel={sppositionMap?.[player.spPosition]}
+            summary={summaryMap[player.spId]}
+          />
+        ))}
+      </div>
+
+      <p className="text-fg-tertiary text-center text-xs">
+        ★ 최근 {loadedCount}경기 평균 평점
+      </p>
+
+      {subs.length > 0 && (
+        <div className="space-y-2">
+          <h3 className="text-fg-secondary text-sm font-semibold">교체 명단</h3>
+          <ul className="flex flex-wrap gap-2">
+            {subs.map((p) => (
+              <li
+                key={p.spId}
+                className="bg-surface-2 flex items-center gap-1.5 rounded-full py-1 pr-3 pl-1 text-xs"
+              >
+                <PlayerImage spid={p.spId} className="h-6 w-6" />
+                <span className="text-fg font-medium">
+                  {shortName(spidNameMap[p.spId] ?? "정보없음")}
+                </span>
+                <span className="font-bold text-amber-500">
+                  +{p.spGrade || 1}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  );
+}
+
+interface SquadCardProps {
+  player: Player;
+  name: string;
+  positionLabel?: string;
+  summary?: PlayerSummary;
+}
+
+function SquadCard({ player, name, positionLabel, summary }: SquadCardProps) {
+  const config =
+    POSITION_GRID_MAP[player.spPosition] ?? DEFAULT_POSITION_CONFIG;
+  const left = Math.min(92, Math.max(8, 50 + (config.x - 50) * 1.12));
+
+  return (
+    <div
+      title={`${name}${summary ? ` · ${summary.apps}경기 ${summary.goals}골 ${summary.assists}도움` : ""}`}
+      style={{ left: `${left}%`, top: `${config.y}%` } as CSSProperties}
+      className="border-brand/50 absolute flex w-13 -translate-x-1/2 -translate-y-1/2 flex-col items-center rounded-md border bg-black/65 p-1 text-center shadow-md backdrop-blur-sm"
+    >
+      <div className="flex w-full items-center justify-between gap-0.5">
+        <span
+          className={`rounded-sm px-0.5 text-[10px] leading-tight font-extrabold ${getPositionColorClass(player.spPosition)}`}
+        >
+          {positionLabel ?? config.label}
+        </span>
+        <span className="text-[10px] leading-tight font-bold text-amber-300">
+          +{player.spGrade || 1}
+        </span>
+      </div>
+      <div className="my-0.5 flex h-6 w-6 justify-center">
+        <PlayerImage spid={player.spId} className="h-full" />
+      </div>
+      <div className="w-full truncate text-[10px] leading-tight font-semibold text-white">
+        {shortName(name)}
+      </div>
+      {summary && (
+        <div className="w-full text-[10px] leading-tight font-bold text-white/80 tabular-nums">
+          ★ {summary.avgRating.toFixed(1)}
+        </div>
+      )}
+    </div>
+  );
+}
