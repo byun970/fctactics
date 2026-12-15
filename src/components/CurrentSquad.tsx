@@ -119,7 +119,7 @@ export function CurrentSquad({
         </span>
       </div>
 
-      <div className="relative mx-auto aspect-[5/8] w-full max-w-sm overflow-hidden rounded-lg bg-[repeating-linear-gradient(0deg,#123f2b_0_10%,#164a33_10%_20%)]">
+      <div className="relative mx-auto aspect-[5/8] w-full max-w-sm overflow-hidden rounded-lg bg-[repeating-linear-gradient(0deg,#123f2b_0_10%,#164a33_10%_20%)] lg:aspect-[7/6] lg:max-w-none">
         <HalfPitch className="" />
         {starters.map((player) => (
           <SquadCard
@@ -163,11 +163,12 @@ export function CurrentSquad({
       {subs.length > 0 && (
         <div className="space-y-2">
           <h3 className="text-fg-secondary text-sm font-semibold">교체 명단</h3>
-          <ul className="flex flex-wrap gap-2">
+          {/* 교체 명단이 여러 줄로 쌓여 카드가 길어지지 않게 데스크톱은 한 줄 가로 스크롤 */}
+          <ul className="flex flex-wrap gap-2 lg:flex-nowrap lg:overflow-x-auto lg:pb-1">
             {subs.map((p) => (
               <li
                 key={p.spId}
-                className="bg-surface-2 flex items-center gap-1.5 rounded-full py-1 pr-3 pl-1 text-xs"
+                className="bg-surface-2 flex shrink-0 items-center gap-1.5 rounded-full py-1 pr-3 pl-1 text-xs"
               >
                 <PlayerImage spid={p.spId} className="h-6 w-6" />
                 <span className="text-fg font-medium">
@@ -212,29 +213,32 @@ function SquadCard({
       onClick={onSelect}
       aria-label={`${name} 상세 기록`}
       style={{ left: `${left}%`, top: `${config.y}%` } as CSSProperties}
-      className="border-brand/50 hover:border-brand absolute flex w-14 -translate-x-1/2 -translate-y-1/2 cursor-pointer flex-col items-center rounded-md border bg-black/65 p-1 text-center shadow-md backdrop-blur-sm transition-transform hover:z-20 hover:scale-110"
+      className="border-brand/50 hover:border-brand absolute flex w-14 -translate-x-1/2 -translate-y-1/2 cursor-pointer flex-col items-center rounded-md border bg-black/65 px-1 py-0.5 text-center shadow-md backdrop-blur-sm transition-transform hover:z-20 hover:scale-110 lg:w-16"
     >
+      {/* 카드 높이를 줄이려고 평점은 윗줄, 강화 등급은 이름 옆으로 합침 */}
       <div className="flex w-full items-center justify-between gap-0.5">
         <span
           className={`rounded-sm px-0.5 text-[10px] leading-tight font-extrabold ${getPositionColorClass(player.spPosition)}`}
         >
           {positionLabel ?? config.label}
         </span>
-        <span className="text-[10px] leading-tight font-bold text-amber-300">
+        {summary && (
+          <span className="text-[10px] leading-tight font-bold text-white/85 tabular-nums">
+            ★{summary.avgRating.toFixed(1)}
+          </span>
+        )}
+      </div>
+      <div className="my-0.5 flex h-6 w-6 justify-center lg:my-0 lg:h-5 lg:w-5">
+        <PlayerImage spid={player.spId} className="h-full" />
+      </div>
+      <div className="flex w-full items-baseline justify-center gap-0.5 text-[11px] leading-tight">
+        <span className="min-w-0 truncate font-semibold text-white">
+          {shortName(name)}
+        </span>
+        <span className="shrink-0 text-[10px] font-bold text-amber-300">
           +{player.spGrade || 1}
         </span>
       </div>
-      <div className="my-0.5 flex h-6 w-6 justify-center">
-        <PlayerImage spid={player.spId} className="h-full" />
-      </div>
-      <div className="w-full truncate text-[11px] leading-tight font-semibold text-white">
-        {shortName(name)}
-      </div>
-      {summary && (
-        <div className="w-full text-[11px] leading-tight font-bold text-white/80 tabular-nums">
-          ★ {summary.avgRating.toFixed(1)}
-        </div>
-      )}
     </button>
   );
 }
