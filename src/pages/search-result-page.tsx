@@ -1,4 +1,5 @@
 import { useUserMatches } from "@/hooks/useUserMatches";
+import { useChatStatsSync } from "@/hooks/useChatStatsSync";
 import { useSearchStore } from "@/stores/useSearchStore";
 import { MatchTypeFilter } from "@/components/MatchTypeFilter";
 import { useParams } from "react-router";
@@ -59,6 +60,16 @@ export function SearchResultPage() {
   );
 
   const divisionName = matchedDivision?.divisionName ?? "기록 없음";
+
+  // AI 코치가 이 구단주의 전적을 보고 답하도록 요약을 챗봇에 전달 (조기 return 보다 먼저 호출)
+  useChatStatsSync({
+    ouid,
+    nickname: decodedNickname,
+    matchIds,
+    divisionName: matchedDivision?.divisionName,
+    matchTypeLabel: matchTypes.find((t) => t.matchtype === selectedMatchType)
+      ?.desc,
+  });
 
   // 전체 스피너 대신 실제 화면과 같은 뼈대를 먼저 보여줘서 레이아웃이 튀지 않게 한다
   if (isLoading) return <ResultSkeleton />;

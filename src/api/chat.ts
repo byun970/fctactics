@@ -1,4 +1,4 @@
-import type { Source, StreamEvent } from "@/types/chat";
+import type { HistoryMessage, Source, StreamEvent } from "@/types/chat";
 
 const BASE_URL = import.meta.env.VITE_AI_API_URL;
 
@@ -7,11 +7,20 @@ interface StreamHandlers {
   onToken: (torken: string) => void;
 }
 
-export async function streamChat(question: string, handlers: StreamHandlers) {
+interface ChatContext {
+  history?: HistoryMessage[];
+  stats?: Record<string, unknown> | null;
+}
+
+export async function streamChat(
+  question: string,
+  handlers: StreamHandlers,
+  { history = [], stats }: ChatContext = {},
+) {
   const res = await fetch(`${BASE_URL}/chat/stream`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ question }),
+    body: JSON.stringify({ question, history, ...(stats && { stats }) }),
   });
   if (!res.ok || !res.body) throw new Error(`요청 실패: ${res.status}`);
 

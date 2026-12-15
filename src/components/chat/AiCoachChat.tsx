@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { Send, X } from "lucide-react";
 import { useChat } from "../../hooks/useChat";
+import { useChatContextStore } from "../../stores/useChatContextStore";
 import type { Source } from "../../types/chat";
 
 const SUGGESTIONS = [
@@ -54,6 +55,10 @@ interface Props {
 
 export default function AiCoachChat({ onClose, serverReady }: Props) {
   const { messages, isLoading, error, send } = useChat();
+  const stats = useChatContextStore((s) => s.stats);
+  const suggestions = stats
+    ? [`${stats["구단주"]} 전적 보고 피드백해줘`, ...SUGGESTIONS]
+    : SUGGESTIONS;
   const [input, setInput] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -117,7 +122,7 @@ export default function AiCoachChat({ onClose, serverReady }: Props) {
                 무엇이든 물어보세요 👋
               </div>
               <div className="flex flex-wrap gap-2">
-                {SUGGESTIONS.map((q) => (
+                {suggestions.map((q) => (
                   <button
                     key={q}
                     onClick={() => submit(q)}
