@@ -8,17 +8,17 @@ const FEATURES = [
   {
     icon: History,
     title: "최근 경기",
-    desc: "스코어와 승패를 경기 유형별로",
+    desc: "스코어·승패 기록",
   },
   {
     icon: Shirt,
     title: "스쿼드",
-    desc: "양 팀 선수 배치와 평점",
+    desc: "선수 배치와 평점",
   },
   {
     icon: BarChart3,
     title: "플레이 스타일",
-    desc: "슈팅·패스·점유율 경향",
+    desc: "슈팅·패스·점유율",
   },
 ];
 
@@ -72,7 +72,9 @@ export default function SearchPage() {
             <li key={title} className="flex flex-col items-center gap-1.5 px-1">
               <Icon className="text-brand size-5" aria-hidden />
               <p className="text-fg-secondary text-sm font-semibold">{title}</p>
-              <p className="text-fg-tertiary hidden text-xs sm:block">{desc}</p>
+              <p className="text-fg-tertiary text-[11px] leading-snug sm:text-xs">
+                {desc}
+              </p>
             </li>
           ))}
         </ul>
