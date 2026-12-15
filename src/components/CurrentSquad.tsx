@@ -119,8 +119,9 @@ export function CurrentSquad({
         </span>
       </div>
 
-      <div className="relative mx-auto aspect-[5/8] w-full max-w-sm overflow-hidden rounded-lg bg-[repeating-linear-gradient(0deg,#123f2b_0_10%,#164a33_10%_20%)] lg:aspect-[7/6] lg:max-w-none">
-        <HalfPitch className="" />
+      <div className="relative mx-auto aspect-[5/8] w-full max-w-sm overflow-hidden rounded-lg bg-[repeating-linear-gradient(0deg,#123f2b_0_10%,#164a33_10%_20%)] lg:aspect-square lg:max-w-none">
+        <HalfPitch />
+        <SquarePitch />
         {starters.map((player) => (
           <SquadCard
             key={player.spId}
@@ -164,7 +165,7 @@ export function CurrentSquad({
         <div className="space-y-2">
           <h3 className="text-fg-secondary text-sm font-semibold">교체 명단</h3>
           {/* 교체 명단이 여러 줄로 쌓여 카드가 길어지지 않게 데스크톱은 한 줄 가로 스크롤 */}
-          <ul className="flex flex-wrap gap-2 lg:flex-nowrap lg:overflow-x-auto lg:pb-1">
+          <ul className="flex flex-wrap gap-2 lg:[scrollbar-width:thin] lg:flex-nowrap lg:overflow-x-auto lg:pb-1">
             {subs.map((p) => (
               <li
                 key={p.spId}
@@ -228,7 +229,7 @@ function SquadCard({
           </span>
         )}
       </div>
-      <div className="my-0.5 flex h-6 w-6 justify-center lg:my-0 lg:h-5 lg:w-5">
+      <div className="my-0.5 flex h-6 w-6 justify-center lg:h-7 lg:w-7">
         <PlayerImage spid={player.spId} className="h-full" />
       </div>
       <div className="flex w-full items-baseline justify-center gap-0.5 text-[11px] leading-tight">
@@ -240,5 +241,27 @@ function SquadCard({
         </span>
       </div>
     </button>
+  );
+}
+
+// 데스크톱 정사각형 보드용 반쪽 코트. HalfPitch(100x160)를 늘리면 원이 찌그러져서 따로 그린다
+// 실제 규격(폭 68m) 비율: 페널티박스 59%, 골에어리어 27%, 센터서클 반지름 13.5%
+function SquarePitch() {
+  return (
+    <svg
+      className="pointer-events-none absolute inset-0 hidden h-full w-full stroke-white/25 lg:block"
+      strokeWidth="0.8"
+      fill="none"
+      viewBox="0 0 100 100"
+    >
+      <rect x="2" y="2" width="96" height="96" rx="0.6" />
+      <path d="M 36.5 2 A 13.5 13.5 0 0 0 63.5 2" />
+      <circle cx="50" cy="2" r="0.6" fill="rgba(255,255,255,0.4)" />
+
+      <rect x="20.5" y="74" width="59" height="24" />
+      <rect x="36.5" y="90" width="27" height="8" />
+      <circle cx="50" cy="82" r="0.6" fill="rgba(255,255,255,0.4)" />
+      <path d="M 39.1 74 A 13.5 13.5 0 0 1 60.9 74" />
+    </svg>
   );
 }
