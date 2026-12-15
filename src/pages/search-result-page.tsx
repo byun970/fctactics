@@ -1,4 +1,5 @@
 import { useUserMatches } from "@/hooks/useUserMatches";
+import { useChatStatsSync } from "@/hooks/useChatStatsSync";
 import { useSearchStore } from "@/stores/useSearchStore";
 import { MatchTypeFilter } from "@/components/MatchTypeFilter";
 import { Loader2, Search } from "lucide-react";
@@ -37,6 +38,16 @@ export function SearchResultPage() {
   );
 
   const divisionName = matchedDivision?.divisionName ?? "기록 없음";
+
+  // AI 코치가 이 구단주의 전적을 보고 답하도록 요약을 챗봇에 전달 (조기 return 보다 먼저 호출)
+  useChatStatsSync({
+    ouid,
+    nickname: decodedNickname,
+    matchIds,
+    divisionName: matchedDivision?.divisionName,
+    matchTypeLabel: matchTypes.find((t) => t.matchtype === selectedMatchType)
+      ?.desc,
+  });
 
   if (isLoading)
     return (
