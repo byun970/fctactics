@@ -36,6 +36,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     headers: { "x-nxopen-api-key": apiKey },
   });
 
+  // 없는 구단주(400)는 에러가 아니라 "결과 없음"이므로 200 + ouid: null 로 내려준다
+  // (4xx 로 주면 브라우저 콘솔에 빨간 에러가 찍힘)
+  if (endpoint === "id" && upstream.status === 400) {
+    res.setHeader("Cache-Control", cacheControl);
+    return res.status(200).json({ ouid: null });
+  }
+
   res.status(upstream.status);
   res.setHeader(
     "Content-Type",

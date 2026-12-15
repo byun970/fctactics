@@ -19,8 +19,7 @@ export const nexonClient = axios.create({
 // 429(요청 한도 초과) 시 지수 백오프로 재시도
 nexonClient.interceptors.response.use(undefined, async (error) => {
   const config = error.config as
-    | (InternalAxiosRequestConfig & { _retryCount?: number })
-    | undefined;
+    (InternalAxiosRequestConfig & { _retryCount?: number }) | undefined;
 
   if (error.response?.status === 429 && config) {
     config._retryCount = (config._retryCount ?? 0) + 1;
@@ -34,11 +33,21 @@ nexonClient.interceptors.response.use(undefined, async (error) => {
   return Promise.reject(error);
 });
 
-export const getOuid = async (nickname: string) => {
-  const response = await nexonClient.get<{ ouid: string }>("/id", {
-    params: { nickname },
-  });
-  return response.data;
+// 없는 구단주면 ouid: null (배포 프록시는 200 + null, 로컬 vite 프록시는 400 을 그대로 받음)
+export const getOuid = async (
+  nickname: string,
+): Promise<{ ouid: string | null }> => {
+  try {
+    const response = await nexonClient.get<{ ouid: string | null }>("/id", {
+      params: { nickname },
+    });
+    return { ouid: response.data?.ouid ?? null };
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.response?.status === 400) {
+      return { ouid: null };
+    }
+    throw error;
+  }
 };
 
 export async function getMatchIds(

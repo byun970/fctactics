@@ -81,7 +81,7 @@ export default function AiCoachChat({ onClose, serverReady }: Props) {
   };
 
   return (
-    <div className="bg-surface-1 border-line-strong flex h-full w-full flex-col overflow-hidden rounded-2xl border shadow-2xl shadow-black/60">
+    <div className="bg-surface-1 border-line-strong flex h-full w-full flex-col overflow-hidden sm:rounded-2xl sm:border sm:shadow-2xl sm:shadow-black/60">
       {/* 헤더 */}
       <div className="bg-surface-2 border-line flex items-center gap-3 border-b px-4 py-3">
         <div className="bg-brand-weak ring-brand/40 flex h-9 w-9 items-center justify-center rounded-full ring-1">
@@ -172,7 +172,7 @@ export default function AiCoachChat({ onClose, serverReady }: Props) {
       </div>
 
       {/* 입력창 */}
-      <div className="bg-surface-1 border-line flex items-end gap-2 border-t p-3">
+      <div className="bg-surface-1 border-line flex items-end gap-2 border-t p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <textarea
           rows={1}
           value={input}
@@ -180,7 +180,7 @@ export default function AiCoachChat({ onClose, serverReady }: Props) {
           onKeyDown={handleKeyDown}
           placeholder="메시지를 입력하세요"
           disabled={isLoading}
-          className="bg-surface-2 border-line-strong text-fg placeholder:text-fg-weak focus:border-brand-strong max-h-24 flex-1 resize-none rounded-xl border px-3 py-2 text-sm outline-none"
+          className="bg-surface-2 border-line-strong text-fg placeholder:text-fg-weak focus:border-brand-strong max-h-24 flex-1 resize-none rounded-xl border px-3 py-2 text-base outline-none sm:text-sm"
         />
         <button
           onClick={() => submit(input)}
