@@ -95,7 +95,9 @@ export function useUserMatches(nickname: string, matchType: number = 50) {
     retry: false,
   });
 
-  const ouid = ouidQuery.data?.ouid;
+  const ouid = ouidQuery.data?.ouid ?? undefined;
+  // ouid 조회는 성공했는데 값이 없음 = 존재하지 않는 구단주
+  const notFound = ouidQuery.isSuccess && !ouidQuery.data?.ouid;
 
   const matchIdsQuery = useQuery({
     queryKey: ["matchIds", ouid, matchType],
@@ -122,8 +124,15 @@ export function useUserMatches(nickname: string, matchType: number = 50) {
       matchIdsQuery.isLoading ||
       maxDivisionQuery.isLoading ||
       meta.isMetaLoading,
+    notFound,
     isError:
       ouidQuery.isError || matchIdsQuery.isError || maxDivisionQuery.isError,
+    // 실패한 쿼리만 다시 요청
+    refetch: () => {
+      if (ouidQuery.isError) ouidQuery.refetch();
+      if (matchIdsQuery.isError) matchIdsQuery.refetch();
+      if (maxDivisionQuery.isError) maxDivisionQuery.refetch();
+    },
     error: ouidQuery.error || matchIdsQuery.error || maxDivisionQuery.error,
   };
 }
